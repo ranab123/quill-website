@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUILL — Privacy Policy</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #0038FF;
+      --bg: #FFFFFF;
+      --stone: #F4F5F8;
+      --ink: #0E1015;
+      --muted: #5A606E;
+      --hairline: rgba(14, 16, 21, 0.08);
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.65 var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header a {
+      text-decoration: none;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      color: var(--blue);
+      line-height: 0.9;
+    }
+    header span {
+      font: 600 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .kicker {
+      font: 600 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+    }
+    .updated {
+      font: 500 12px/1 var(--mono);
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    .summary-box {
+      background: var(--stone);
+      border-left: 3px solid var(--blue);
+      border-radius: 2px;
+      padding: 18px 20px;
+      margin-bottom: 32px;
+    }
+    .summary-box strong {
+      display: block;
+      font: 600 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 32px 0 10px;
+    }
+    p, li { color: #2D323E; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      font: 500 13px/1 var(--mono);
+      background: var(--stone);
+      padding: 2px 5px;
+      border-radius: 2px;
+      color: var(--ink);
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      font: 500 12px/1.5 var(--mono);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">QUILL</a>
+    <span>Privacy Policy</span>
+  </header>
+  <main>
+    <div class="kicker">CHROME EXTENSION PRIVACY POLICY</div>
+    <h1>Privacy Policy for QUILL</h1>
+    <div class="updated">Effective Date: 2026</div>
+
+    <div class="summary-box">
+      <strong>Plain-English Summary</strong>
+      QUILL is an opt-in, on-device browser workflow recorder. It never runs in the background on unrecorded tabs, never sends your traces or API keys to QUILL servers, and never sells or shares user data with third parties for advertising or profiling.
+    </div>
+
+    <h2>1. What Data QUILL Accesses (Strictly Opt-In)</h2>
+    <p>QUILL only captures data on a browser tab after you explicitly click <b>Start Recording This Tab</b> (and optionally on child tabs opened from that tab if you enable <i>Follow tabs opened from this tab</i>). While recording is active and unpaused, QUILL records:</p>
+    <ul>
+      <li>User interactions (clicks, selections, form inputs, submissions) and visible page text excerpts.</li>
+      <li>Pre- and post-action screenshots of the active recorded tab.</li>
+      <li>Your answers to selective interview questions and any manual <code>+ Why</code> decision notes you enter.</li>
+    </ul>
+
+    <h2>2. Automatic Secret &amp; Sensitive Field Protection</h2>
+    <ul>
+      <li>Password inputs (<code>type="password"</code>), autocomplete-sensitive fields (credit cards, one-time codes), and inputs matching password/token/API-key/SSN patterns are automatically excluded from capture.</li>
+      <li>Captured text is automatically scanned and redacted for common API keys, Bearer tokens, and SSNs prior to storage and again prior to export.</li>
+      <li>In the Review Studio, you can visually redact areas of any screenshot (permanently burned into exported PNGs), remove individual steps, or strip all screenshots before exporting.</li>
+    </ul>
+
+    <h2>3. Where Your Data Is Stored</h2>
+    <p>All recorded traces, screenshots, and notes are stored strictly locally on your device inside your browser's local <code>IndexedDB</code> storage. Your LLM API key and preferences are stored strictly locally in Chrome's <code>chrome.storage.local</code>. QUILL operates no backend server and never collects telemetry, analytics, or browsing history.</p>
+
+    <h2>4. Third-Party LLM API Calls (User-Configured)</h2>
+    <p>To evaluate steps and generate targeted questions during recording, QUILL sends redacted pre-action text excerpts and the demonstrated action directly from your browser to the single LLM provider you choose and authenticate with your own API key:</p>
+    <ul>
+      <li>Anthropic (<code>api.anthropic.com</code>)</li>
+      <li>Google Gemini (<code>generativelanguage.googleapis.com</code>)</li>
+      <li>OpenAI (<code>api.openai.com</code>)</li>
+      <li>OpenRouter (<code>openrouter.ai</code>)</li>
+    </ul>
+    <p>Screenshots are not transmitted to LLM providers. Your use of those APIs is governed by your chosen provider's privacy policy.</p>
+
+    <h2>5. User Control &amp; Deletion</h2>
+    <p>You can pause or stop recording at any time, delete individual traces or strip stored screenshots in the Review Studio, clear your API key in the extension popup, or uninstall QUILL to remove all local extension storage immediately.</p>
+
+    <h2>6. Chrome Web Store Limited Use Compliance</h2>
+    <p>QUILL's use of information received from browser APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. Data is used solely to provide user-initiated workflow recording, selective interviewing, and user-initiated local trace export.</p>
+
+    <footer>
+      QUILL — Questioning to Uncover Implicit Logic for Learning · <a href="/" style="color:var(--blue);text-decoration:none">Back to QUILL</a>
+    </footer>
+  </main>
+</body>
+</html>
