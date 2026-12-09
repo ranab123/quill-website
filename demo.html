@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>QUILL · Final System Demo · Stanford CS 329Z</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #0038FF;
+      --blue-dark: #002AD1;
+      --blue-soft: #9BB8FF;
+      --bg: #FFFFFF;
+      --stone: #F4F5F8;
+      --stone-deep: #EAECEF;
+      --dark: #0F1116;
+      --dark-2: #171A22;
+      --dark-3: #1E2330;
+      --ink: #0E1015;
+      --muted: #5A606E;
+      --hairline: rgba(14, 16, 21, 0.08);
+      --dark-hairline: rgba(255, 255, 255, 0.09);
+      --pass: #10B981;
+      --pass-bg: rgba(16, 185, 129, 0.14);
+      --pass-fg: #6EE7B7;
+      --fail: #F43F5E;
+      --fail-bg: rgba(244, 63, 94, 0.14);
+      --fail-fg: #FDA4AF;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== TOP PROGRESS BAR & MINIMAL HUD ==================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 10%;
+      background: var(--blue);
+      z-index: 100;
+      transition: width 0.2s ease;
+    }
+
+    .hud {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 17, 22, 0.88);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .hud button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 0;
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .hud button:hover, .hud button.active {
+      background: var(--blue);
+    }
+
+    .hud-sep {
+      opacity: 0.28;
+      margin: 0 2px;
+    }
+
+    /* ==================== SLIDE SECTIONS ==================== */
+    .slide {
+      min-height: 100vh;
+      width: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 28px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .slide-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: clamp(30px, 3.6vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      color: var(--ink);
+    }
+
+    .slide-title span { color: var(--blue); }
+
+    .slide-sub {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 480px;
+      text-align: right;
+    }
+
+    /* ==================== SWISS BENTO BLOCKS ==================== */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .block {
+      border-radius: 2px;
+      padding: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .block.stone { background: var(--stone); color: var(--ink); }
+    .block.dark { background: var(--dark); color: #FFFFFF; }
+    .block.blue { background: var(--blue); color: #FFFFFF; }
+
+    .c3 { grid-column: span 3; }
+    .c4 { grid-column: span 4; }
+    .c5 { grid-column: span 5; }
+    .c6 { grid-column: span 6; }
+    .c7 { grid-column: span 7; }
+    .c8 { grid-column: span 8; }
+    .c12 { grid-column: span 12; }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.56;
+    }
+
+    .block.blue .kicker { opacity: 0.80; }
+
+    .big-stat {
+      font-size: clamp(46px, 5vw, 68px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.94;
+    }
+
+    .mid-stat {
+      font-size: clamp(32px, 3.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    /* ==================== SLIDE 1: TITLE ==================== */
+    .hero-wordmark {
+      margin: 0;
+      font-size: clamp(76px, 12vw, 152px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.80;
+      color: var(--blue);
+    }
+
+    .hero-tagline {
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.16;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 2px;
+      background: var(--stone);
+      color: var(--ink);
+    }
+
+    .tag-pill.cobalt {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* ==================== INTERACTIVE TOGGLES ==================== */
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 2px;
+      padding: 3px;
+      gap: 3px;
+      align-self: flex-start;
+    }
+
+    .seg.light {
+      background: var(--stone-deep);
+    }
+
+    .seg button {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.60);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 13px;
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg.light button {
+      color: var(--muted);
+    }
+
+    .seg button:hover { color: #FFFFFF; }
+    .seg.light button:hover { color: var(--ink); }
+
+    .seg button.active {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* ==================== CARDS & CHIPS ==================== */
+    .sub-card {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+      border-radius: 2px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-card.white {
+      background: #FFFFFF;
+      border: 0;
+    }
+
+    .sub-card.accent {
+      background: #141B30;
+      border: 1px solid rgba(59, 108, 255, 0.42);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .chip.pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .chip.fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .chip.pass-light { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    .chip.fail-light { background: rgba(244, 63, 94, 0.12); color: #BE123C; }
+    .chip.blue { background: rgba(0, 56, 255, 0.12); color: var(--blue); }
+
+    /* ==================== BAR CHARTS ==================== */
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chart-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .chart-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .chart-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      opacity: 0.65;
+    }
+
+    .chart-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .bar-bg {
+      height: 18px;
+      width: 100%;
+      background: rgba(14, 16, 21, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .block.dark .bar-bg {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .bar-fg {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fg.blue { background: var(--blue); }
+    .bar-fg.ink { background: #2D3342; }
+    .bar-fg.muted { background: #9CA3B5; }
+    .bar-fg.fail { background: #F43F5E; }
+    .bar-fg.light { background: rgba(255, 255, 255, 0.36); }
+    .bar-fg.softblue { background: #5B84FF; }
+
+    /* ==================== LOOP TRACE VISUAL ==================== */
+    .trace-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .trace-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 2px;
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+    }
+
+    .trace-step.loop {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .trace-step.ok {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* ==================== JACCARD HEATMAP ==================== */
+    .j-grid {
+      display: grid;
+      grid-template-columns: 92px repeat(4, 1fr);
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      align-items: center;
+    }
+
+    .j-cell {
+      padding: 8px 4px;
+      text-align: center;
+      border-radius: 1px;
+      font-weight: 600;
+    }
+
+    .j-head {
+      opacity: 0.6;
+      font-size: 10px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .j-row-lbl {
+      opacity: 0.72;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* ==================== LIVE DEMO MOCKUP ==================== */
+    .ext-mock {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+      border-radius: 2px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ext-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #090B0F;
+      border: 1px solid rgba(59, 108, 255, 0.45);
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .rec-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F43F5E;
+      margin-right: 7px;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 920px) {
+      .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; }
+      .slide-sub { text-align: left; }
+      .slide { padding: 48px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="hud" aria-label="Presentation controls">
+    <span id="slideCounter">01 / 10</span>
+    <span class="hud-sep">|</span>
+    <button type="button" id="prevBtn" title="Previous (←)">↑</button>
+    <button type="button" id="nextBtn" title="Next (→)">↓</button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 01 · TITLE (0:20)                                                -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="1" data-time="0:20">
+    <div class="slide-inner">
+      <div class="bento">
+        <div class="block stone c12" style="padding: 48px 44px; min-height: 440px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <span class="kicker" style="color:var(--blue); opacity:1;">Stanford CS 329Z · Final System Demo</span>
+            <span class="kicker">Rana Banankhah · ranab@stanford.edu</span>
+          </div>
+
+          <div style="margin: 20px 0;">
+            <h1 class="hero-wordmark">QUILL</h1>
+            <p class="hero-tagline" style="margin-top: 18px;">
+              Questioning to Uncover Implicit Logic for Learning
+            </p>
+            <p style="margin: 12px 0 0; font-size: 18px; color: var(--muted); max-width: 680px; line-height: 1.45;">
+              Teaching standalone small browser agents the unwritten “why” behind expert work using 0–3 targeted questions.
+            </p>
+          </div>
+
+          <div class="pill-row">
+            <span class="tag-pill cobalt">Record work.</span>
+            <span class="tag-pill">Ask why.</span>
+            <span class="tag-pill">Train agents.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 02 · THE PROBLEM (0:45)                                          -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="2" data-time="0:45">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">01 · The Problem</div>
+          <h2 class="slide-title">Clicks show <span>what</span>. Not <span>why</span>.</h2>
+        </div>
+        <p class="slide-sub">Different unwritten company rules produce the exact same clicks—until one detail flips.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Interactive Scenario Card -->
+        <div class="block dark c8">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <span class="kicker" style="color:var(--blue-soft); opacity:1;">Concrete Example · Hotel Lounge Chairs</span>
+            <div class="seg" id="probSeg">
+              <button type="button" class="active" data-case="partial">Partial Refresh (Seen)</button>
+              <button type="button" data-case="full">Full Clear-Out (Unseen Flip)</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px;">
+            <div class="sub-card">
+              <span class="kicker" style="color:rgba(255,255,255,0.5);">Visible Workplace Screen</span>
+              <div style="font-size:18px; font-weight:700; line-height:1.3;" id="prob-screen-title"></div>
+              <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.72); line-height:1.5;" id="prob-screen-body"></p>
+            </div>
+
+            <div class="sub-card accent">
+              <span class="kicker" style="color:var(--blue-soft); opacity:1;">What Each Agent Does</span>
+              <div style="font-size:15px; font-weight:600; line-height:1.45;" id="prob-click-agent"></div>
+              <div style="font-size:15px; font-weight:600; line-height:1.45; padding-top:10px; border-top:1px solid var(--dark-hairline);" id="prob-quill-agent"></div>
+              <span class="chip pass" id="prob-chip"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prior Work Gaps -->
+        <div class="block stone c4" style="gap: 10px;">
+          <span class="kicker">Why Existing Approaches Fall Short</span>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Copy Clicks Only</div>
+            <div style="font-size:13px; color:var(--muted);">Memorizes surface habits; breaks on minimal counterfactual flips.</div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Guess Reasoning Afterward</div>
+            <div style="font-size:13px; color:var(--muted);">WebCoT-style reconstruction fabricates plausible but wrong rules.</div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Narrate Every Click</div>
+            <div style="font-size:13px; color:var(--muted);">Too intrusive for real workers; buries judgment under routine clicks.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 03 · APPROACH: QUILL PIPELINE (0:50)                             -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="3" data-time="0:50">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">02 · Our Approach</div>
+          <h2 class="slide-title"><span>QUILL:</span> Selective Replay Interviews</h2>
+        </div>
+        <p class="slide-sub">Record work once. Ask 0–3 sharp questions. Deploy a tiny standalone student.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Clean Custom SVG Architecture Diagram -->
+        <div class="block dark c12" style="padding: 26px 28px;">
+          <svg viewBox="0 0 1100 220" width="100%" style="display:block;" role="img" aria-label="QUILL 4-stage pipeline diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9BB8FF" />
+              </marker>
+            </defs>
+            <!-- Stage 1 -->
+            <rect x="8" y="24" width="232" height="172" rx="3" fill="#171A22" stroke="rgba(255,255,255,0.12)" />
+            <text x="26" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">01 · RECORD ONCE</text>
+            <text x="26" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Isolated Browser Capture</text>
+            <text x="26" y="108" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Public clicks &amp; screens</text>
+            <text x="26" y="130" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Private expert brief kept separate</text>
+            <text x="26" y="152" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Hidden grader never leaks in</text>
+
+            <line x1="242" y1="110" x2="278" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Stage 2 -->
+            <rect x="284" y="24" width="252" height="172" rx="3" fill="#141B30" stroke="#0038FF" stroke-width="1.6" />
+            <text x="302" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">02 · SELECTIVE REPLAY</text>
+            <text x="302" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Causal Observer (0–3 Qs)</text>
+            <text x="302" y="108" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Sees only clicks up to step t</text>
+            <text x="302" y="130" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Answer-blind question selection</text>
+            <text x="302" y="152" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Auto-audited ≤40-word pre-action note</text>
+
+            <line x1="538" y1="110" x2="574" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Stage 3 -->
+            <rect x="580" y="24" width="248" height="172" rx="3" fill="#171A22" stroke="rgba(255,255,255,0.12)" />
+            <text x="598" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">03 · MATCHED LORA SFT</text>
+            <text x="598" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Identical 3-Arm Training</text>
+            <text x="598" y="108" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Arm A: Clicks only</text>
+            <text x="598" y="130" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Arm B: Guessed from clicks</text>
+            <text x="598" y="152" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="13" font-weight="600">• Arm C: Real expert answer (QUILL)</text>
+
+            <line x1="830" y1="110" x2="866" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Stage 4 -->
+            <rect x="872" y="24" width="220" height="172" rx="3" fill="#0038FF" />
+            <text x="890" y="50" fill="rgba(255,255,255,0.82)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">04 · SOLO DEPLOY</text>
+            <text x="890" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Independent 4B Agent</text>
+            <text x="890" y="108" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Qwen3.5-4B alone in browser</text>
+            <text x="890" y="130" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Zero expert, notes, or hints</text>
+            <text x="890" y="152" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Graded on unseen switches</text>
+          </svg>
+        </div>
+
+        <!-- 3 Key Differentiators -->
+        <div class="block stone c4">
+          <span class="kicker">Key Design Decision 1</span>
+          <div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:6px;">Answer-Blind Selection</div>
+            <p style="margin:0; font-size:14px; color:var(--muted); line-height:1.45;">Earlier replies never alter later questions—so Arm B &amp; Arm C answer the exact same questions at the exact same steps.</p>
+          </div>
+        </div>
+
+        <div class="block stone c4">
+          <span class="kicker">Key Design Decision 2</span>
+          <div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:6px;">Zero Post-Click Leaks</div>
+            <p style="margin:0; font-size:14px; color:var(--muted); line-height:1.45;">Every training note is automatically checked so zero future facts, record IDs, or hidden verdicts ever leak into pre-action supervision.</p>
+          </div>
+        </div>
+
+        <div class="block stone c4">
+          <span class="kicker">Key Design Decision 3</span>
+          <div>
+            <div style="font-size:18px; font-weight:700; margin-bottom:6px;">Reusable Frozen Traces</div>
+            <p style="margin:0; font-size:14px; color:var(--muted); line-height:1.45;">Recordings stay immutable, letting us benchmark 4 different questioning strategies on the exact same work (Study 2).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 04 · LIVE CHROME EXTENSION DEMO (1:00)                           -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="4" data-time="1:00">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">03 · Live System Artifact</div>
+          <h2 class="slide-title">The <span>QUILL</span> Chrome Extension</h2>
+        </div>
+        <span class="tag-pill cobalt" style="font-size:13px;">● LIVE DEMO · 60 SECONDS</span>
+      </div>
+
+      <div class="bento">
+        <div class="block dark c7">
+          <span class="kicker" style="color:var(--blue-soft); opacity:1;">What You Are Seeing Live in Chrome</span>
+          <div class="ext-mock">
+            <div class="ext-bar">
+              <span><span class="rec-dot"></span>QUILL · Recording 1 opt-in tab · Step 6</span>
+              <span style="color:var(--blue-soft);">+ Why &nbsp;|&nbsp; Pause &nbsp;|&nbsp; Stop</span>
+            </div>
+            <div class="sub-card accent">
+              <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:var(--blue-soft);">
+                <span>QUILL QUESTION 1 OF 3 · UNCERTAINTY</span>
+                <span>VOICE / TEXT / SNOOZE</span>
+              </div>
+              <div style="font-size:16px; font-weight:700;">Why did you check the sister hotel’s reservation ledger before accepting the $80 rush offer?</div>
+              <div style="display:flex; gap:8px; margin-top:4px; font-family:var(--mono); font-size:11px;">
+                <span style="background:var(--blue); padding:6px 10px; border-radius:2px;">🎙 Speak Reply</span>
+                <span style="background:rgba(255,255,255,0.08); padding:6px 10px; border-radius:2px;">Type Reply</span>
+                <span style="background:rgba(255,255,255,0.08); padding:6px 10px; border-radius:2px;">Ask at End</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block stone c5" style="gap:10px;">
+          <span class="kicker">Built for Real Workplace Use</span>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Opt-In Tab &amp; Shadow DOM</div>
+            <div style="font-size:13px; color:var(--muted);">Never scrapes background tabs; floating bar never pollutes captured DOM.</div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Privacy by Default ($0 Local Mode)</div>
+            <div style="font-size:13px; color:var(--muted);">Auto-redacts passwords, API keys, and SSNs; manual screenshot censor boxes before export.</div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-weight:700; font-size:15px;">Ready-to-Train Export Studio</div>
+            <div style="font-size:13px; color:var(--muted);">Outputs merged SFT JSONL + compiled <code style="font-family:var(--mono);font-size:12px;">PLAYBOOK.md</code> organized by task.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 05 · BENCHMARK: ALDER HOUSE (0:45)                               -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="5" data-time="0:45">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">04 · Benchmark Construction</div>
+          <h2 class="slide-title"><span>Alder House:</span> Leak-Free Procurement</h2>
+        </div>
+        <p class="slide-sub">Real browser workplace, zero entity overlap across splits, and 100% Chrome-verified evaluation.</p>
+      </div>
+
+      <div class="bento">
+        <!-- 3 Workflows -->
+        <div class="block stone c4">
+          <span class="kicker">Workflow 1 · Delivery</span>
+          <div>
+            <div style="font-size:19px; font-weight:700; margin-bottom:6px;">Split Shipments</div>
+            <p style="margin:0; font-size:13.5px; color:var(--muted); line-height:1.45;">Reconcile reassuring emails vs. acknowledgments, rosters, donor stock, free shuttles, and rush freight.</p>
+          </div>
+          <span class="chip blue">Held-out: Expiring reservation</span>
+        </div>
+
+        <div class="block stone c4">
+          <span class="kicker">Workflow 2 · Supplier</span>
+          <div>
+            <div style="font-size:19px; font-weight:700; margin-bottom:6px;">Vendor Selection</div>
+            <p style="margin:0; font-size:13.5px; color:var(--muted); line-height:1.45;">Balance lower unit price against retained-room finish matching, equivalency tests, and PO signoff rules.</p>
+          </div>
+          <span class="chip blue">Held-out: Excluded setup fee</span>
+        </div>
+
+        <div class="block stone c4">
+          <span class="kicker">Workflow 3 · Approval</span>
+          <div>
+            <div style="font-size:19px; font-weight:700; margin-bottom:6px;">Scope Exceptions</div>
+            <p style="margin:0; font-size:13.5px; color:var(--muted); line-height:1.45;">Verify central approval register coverage vs. local PDFs, pending amendments, and temporary delegates.</p>
+          </div>
+          <span class="chip blue">Held-out: Active leave delegate</span>
+        </div>
+
+        <!-- 4 Disjoint Splits + Verification -->
+        <div class="block dark c8">
+          <span class="kicker" style="color:var(--blue-soft); opacity:1;">4 Strictly Zero-Overlap Splits (288 Generated Cases)</span>
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+            <div class="sub-card">
+              <div style="font-family:var(--mono); font-size:11px; opacity:0.6;">PILOT</div>
+              <div style="font-size:26px; font-weight:800;">15</div>
+              <div style="font-size:12px; opacity:0.68;">Expert validation gate (15/15 pass)</div>
+            </div>
+            <div class="sub-card">
+              <div style="font-family:var(--mono); font-size:11px; opacity:0.6;">TRAIN</div>
+              <div style="font-size:26px; font-weight:800;">24 / 72</div>
+              <div style="font-size:12px; opacity:0.68;">Balanced GPT-5.4 demos (0 leaks)</div>
+            </div>
+            <div class="sub-card">
+              <div style="font-family:var(--mono); font-size:11px; opacity:0.6;">DEV</div>
+              <div style="font-size:26px; font-weight:800;">36</div>
+              <div style="font-size:12px; opacity:0.68;">12 triples · protocol lock only</div>
+            </div>
+            <div class="sub-card accent">
+              <div style="font-family:var(--mono); font-size:11px; color:var(--blue-soft);">LOCKED TEST</div>
+              <div style="font-size:26px; font-weight:800;">180</div>
+              <div style="font-size:12px; opacity:0.82;">60 anchor / switch / stay families</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block blue c4">
+          <span class="kicker">Live Chrome Parity Audit</span>
+          <div>
+            <div class="big-stat">100%</div>
+            <p style="margin:10px 0 0; font-size:14px; line-height:1.45; opacity:0.92;"><strong>1,626 / 1,626</strong> steps matched byte-for-byte against 90 live Chromium runs (<strong>30/30</strong> exact outcome &amp; step match).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 06 · EXPERIMENT SETUP & REAL CAPTURED NOTES (0:40)               -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="6" data-time="0:40">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">05 · Experiment Setup</div>
+          <h2 class="slide-title">Matched <span>Apples-to-Apples</span> Test</h2>
+        </div>
+        <p class="slide-sub">Same GPT-5.4 demos, same student (Qwen3.5-4B LoRA), same solo test—only the rationale source changes.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Compact Setup Strip -->
+        <div class="block stone c4" style="gap:10px;">
+          <span class="kicker">Locked Protocol</span>
+          <div class="sub-card white">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--blue);">STUDENT MODEL</div>
+            <div style="font-size:15px; font-weight:700;">Qwen/Qwen3.5-4B · LoRA r=16</div>
+            <div style="font-size:12.5px; color:var(--muted);">2 seeds (42, 137) · zero-shot base = <strong>0/6 (0%)</strong></div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--blue);">DEPLOYMENT RULES</div>
+            <div style="font-size:15px; font-weight:700;">Solo Free-Decode (T=0, ≤40 steps)</div>
+            <div style="font-size:12.5px; color:var(--muted);">Zero hints, zero forced prefixes, zero expert</div>
+          </div>
+          <div class="sub-card white">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--blue);">RIGOROUS AGENT EVAL (NO LLM-JUDGE)</div>
+            <div style="font-size:15px; font-weight:700;">Deterministic DB Writes + Evidence</div>
+            <div style="font-size:12.5px; color:var(--muted);">Grades outcome + pre-save checks; 2 seeds, McNemar <em>p</em> &amp; 95% CI</div>
+          </div>
+        </div>
+
+        <!-- Interactive Verbatim Stage 2 Notes -->
+        <div class="block dark c8">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span class="kicker" style="color:var(--blue-soft); opacity:1;">Verbatim Elicited Notes (Real Stage 2 Output)</span>
+            <div class="seg" id="quoteSeg">
+              <button type="button" class="active" data-q="0">Delivery</button>
+              <button type="button" data-q="1">Supplier</button>
+              <button type="button" data-q="2">Approval</button>
+            </div>
+          </div>
+
+          <div style="font-family:var(--mono); font-size:12.5px; color:var(--blue-soft); padding:10px 14px; background:rgba(0,56,255,0.12); border-radius:2px;" id="q-prompt"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="sub-card">
+              <span class="kicker" style="color:var(--fail-fg); opacity:1;">Arm B · Guessed from Clicks</span>
+              <p style="margin:0; font-size:14.5px; line-height:1.5; color:rgba(255,255,255,0.86);" id="q-armB"></p>
+              <span class="chip fail" id="q-tagB"></span>
+            </div>
+            <div class="sub-card accent">
+              <span class="kicker" style="color:var(--pass-fg); opacity:1;">Arm C · QUILL Expert Answer</span>
+              <p style="margin:0; font-size:14.5px; line-height:1.5; color:#FFFFFF;" id="q-armC"></p>
+              <span class="chip pass" id="q-tagC"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 07 · STUDY 1 RESULTS (0:55)                                      -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="7" data-time="0:55">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">06 · Study 1 Results</div>
+          <h2 class="slide-title">Asking beats guessing <span>4 for 4</span>.</h2>
+        </div>
+        <div class="seg light" id="s1Seg">
+          <button type="button" class="active" data-s1="24t">24 Demos (Low Data)</button>
+          <button type="button" data-s1="72t">72 Demos (3× Scale)</button>
+          <button type="button" data-s1="diag">Direct-Note Upper Bound</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <!-- Main Interactive Bar Chart -->
+        <div class="block stone c8">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="kicker" id="s1-kicker"></span>
+            <span class="chip blue" id="s1-stat-chip"></span>
+          </div>
+
+          <div class="chart-rows" id="s1-bars"></div>
+
+          <div style="padding-top:14px; border-top:1px solid var(--hairline); font-size:14px; color:var(--muted); line-height:1.5;" id="s1-note"></div>
+        </div>
+
+        <!-- Two Key Takeaways -->
+        <div class="block blue c4">
+          <span class="kicker">Primary Contrast (C vs. B)</span>
+          <div>
+            <div class="big-stat" id="s1-hero-delta">+13.9 pts</div>
+            <p style="margin:10px 0 0; font-size:14.5px; line-height:1.45; opacity:0.94;" id="s1-hero-desc"></p>
+          </div>
+          <div style="padding-top:14px; border-top:1px solid rgba(255,255,255,0.22); font-size:13px; line-height:1.45; opacity:0.92;" id="s1-hero-sub"></div>
+        </div>
+
+        <!-- Bottom Reality Check Strip -->
+        <div class="block dark c12" style="padding: 18px 26px; flex-direction:row; align-items:center; flex-wrap:wrap; gap:18px;">
+          <span class="chip fail">Warning on Passive Reconstruction</span>
+          <span style="font-size:14.5px; color:rgba(255,255,255,0.88); flex:1;">
+            <strong>Guessed rationales actively hurt training</strong> vs. clicks only: <strong>−8.9 pts</strong> at 24 demos (<em>p</em>=0.043) and <strong>−9.7 pts</strong> at 72 demos (85 vs. 65 wrong plans). Fabricated rules corrupt the student.
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 08 · ABLATION: SPARSE VS DENSE COT DILEMMA (0:45)                -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="8" data-time="0:45">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">07 · Diagnostic Ablation</div>
+          <h2 class="slide-title">The <span>Sparse-vs-Dense</span> SFT Trap</h2>
+        </div>
+        <p class="slide-sub">Why standard SFT didn’t yet unlock the full +30.6-point upper bound at 72 demos.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Left: Sparse Note Suppression -->
+        <div class="block stone c5">
+          <span class="kicker">Failure Mode 1 · Sparse-Note SFT (72 Demos)</span>
+          <div>
+            <div class="mid-stat" style="color:var(--ink);">0 / 6,624</div>
+            <p style="margin:8px 0 0; font-size:14.5px; color:var(--muted); line-height:1.5;">
+              Notes emitted at test time under greedy free-decode. Because <strong>79% of steps</strong> had no note, the model skips notes completely—while spending <strong>54% of LoRA capacity</strong> fitting them.
+            </p>
+          </div>
+          <div class="sub-card white">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--blue);">RESULT AT 72 DEMOS</div>
+            <div style="font-size:14px; font-weight:600;">QUILL 79.2% ≈ Clicks 81.9% (+9.2 pts evidence, +6.7 pts unseen inference)</div>
+          </div>
+        </div>
+
+        <!-- Right: Dense-CoT Boilerplate Attractor (Real Trace!) -->
+        <div class="block dark c7">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="kicker" style="color:var(--fail-fg); opacity:1;">Failure Mode 2 · Boilerplate Dense-CoT Ablation</span>
+            <span class="chip pass">QUILL still beats Guessed +20.6 pts (p &lt; 10⁻¹¹)</span>
+          </div>
+
+          <div class="trace-chain">
+            <div class="trace-step ok">
+              <span>Steps 1–15 · Opens PO → Ack → Roster → Stock → Freight</span>
+              <span style="color:var(--pass-fg);">100% Evidence ✓</span>
+            </div>
+            <div class="trace-step loop">
+              <span>Step 16 · Emits boilerplate: “Open area list to inspect records.”</span>
+              <span style="color:var(--fail-fg);">→ Clicks Documents</span>
+            </div>
+            <div class="trace-step loop">
+              <span>Step 17 · Emits boilerplate: “Inspect linked record...”</span>
+              <span style="color:var(--fail-fg);">→ Loops to Step 40</span>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
+            <div class="sub-card">
+              <div style="font-family:var(--mono); font-size:10.5px; opacity:0.6;">NOTES EMITTED</div>
+              <div style="font-size:22px; font-weight:800; color:var(--pass-fg);">100%</div>
+            </div>
+            <div class="sub-card">
+              <div style="font-family:var(--mono); font-size:10.5px; opacity:0.6;">TIMED OUT (LOOP)</div>
+              <div style="font-size:22px; font-weight:800; color:var(--fail-fg);">55% / 83%</div>
+              <div style="font-size:11px; opacity:0.6;">QUILL / Guessed</div>
+            </div>
+            <div class="sub-card accent">
+              <div style="font-family:var(--mono); font-size:10.5px; color:var(--blue-soft);">WHEN FINISHED</div>
+              <div style="font-size:22px; font-weight:800;">81% / 92%</div>
+              <div style="font-size:11px; opacity:0.7;">Accurate once out!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 09 · STUDY 2: WHEN YOU ASK MATTERS (0:50)                        -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="9" data-time="0:50">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">08 · Study 2 Results · 1,440 Locked Episodes</div>
+          <h2 class="slide-title">Ask when <span>uncertain</span>—not maximally.</h2>
+        </div>
+        <p class="slide-sub">Same 24 demos, same 2-epoch LoRA (2 seeds)—only the 0–3 question selector changed.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Main Ranked Policy Chart -->
+        <div class="block dark c7">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="kicker" style="color:var(--blue-soft); opacity:1;">180 Unseen Cases × 2 Seeds = 360 / Policy</span>
+            <span class="chip pass">5 of 6 Pairs Significant (p &lt; 0.033)</span>
+          </div>
+
+          <div class="chart-rows" style="margin-top:6px;">
+            <div class="chart-row">
+              <div class="chart-label-row">
+                <span><span class="chart-name" style="color:#9BB8FF;">1. Uncertainty</span> <span class="chart-meta">· 53 Qs (2.2/task) · 0 timeouts · cal. on 3 train traces</span></span>
+                <span class="chart-val" style="color:#9BB8FF;">73.6%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg blue" style="width:73.6%;"></div></div>
+            </div>
+
+            <div class="chart-row">
+              <div class="chart-label-row">
+                <span><span class="chart-name">2. Transfer</span> <span class="chart-meta">· 37 Qs (1.5/task) · fewest Qs, best gain/Q</span></span>
+                <span class="chart-val">67.8%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg softblue" style="width:67.8%;"></div></div>
+            </div>
+
+            <div class="chart-row">
+              <div class="chart-label-row">
+                <span><span class="chart-name">3. Expertise (CDM)</span> <span class="chart-meta">· 51 Qs (2.1/task) · 4 timeouts</span></span>
+                <span class="chart-val">60.8%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg light" style="width:60.8%;"></div></div>
+            </div>
+
+            <div class="chart-row">
+              <div class="chart-label-row">
+                <span><span class="chart-name">4. Rule Pairs (Study 1)</span> <span class="chart-meta">· 72 Qs (3.0/task) · 98.3% evid., 29 timeouts</span></span>
+                <span class="chart-val">60.3%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fg light" style="width:60.3%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Headline Stat + Jaccard Overlap Matrix -->
+        <div class="block blue c5" style="gap:14px;">
+          <div>
+            <span class="kicker">Uncertainty vs. Max-Budget Rule Pairs</span>
+            <div class="big-stat" style="margin-top:6px;">+13.3 pts</div>
+            <p style="margin:8px 0 0; font-size:14px; line-height:1.45; opacity:0.94;">
+              Exact McNemar <strong><em>p</em> = 0.000007</strong> (80W / 32L). Beats CDM by <strong>+12.8 pts</strong> (<em>p</em> = 0.000011) and Transfer by <strong>+5.8 pts</strong> (<em>p</em> = 0.017).
+            </p>
+          </div>
+
+          <div style="background:rgba(15,17,22,0.28); padding:14px; border-radius:2px;">
+            <div style="font-family:var(--mono); font-size:10px; letter-spacing:0.07em; text-transform:uppercase; opacity:0.82; margin-bottom:8px;">
+              Asked-Step Overlap (Jaccard · All &lt; 0.38)
+            </div>
+            <div class="j-grid">
+              <div></div><div class="j-head">Rule</div><div class="j-head">Unc</div><div class="j-head">CDM</div><div class="j-head">Xfr</div>
+              <div class="j-row-lbl">Rule</div><div class="j-cell" style="background:rgba(255,255,255,0.26);">1.00</div><div class="j-cell" style="background:rgba(255,255,255,0.14);">0.37</div><div class="j-cell" style="background:rgba(255,255,255,0.12);">0.32</div><div class="j-cell" style="background:rgba(255,255,255,0.05);">0.11</div>
+              <div class="j-row-lbl">Unc</div><div class="j-cell" style="background:rgba(255,255,255,0.14);">0.37</div><div class="j-cell" style="background:rgba(255,255,255,0.26);">1.00</div><div class="j-cell" style="background:rgba(255,255,255,0.09);">0.21</div><div class="j-cell" style="background:rgba(255,255,255,0.07);">0.15</div>
+              <div class="j-row-lbl">CDM</div><div class="j-cell" style="background:rgba(255,255,255,0.12);">0.32</div><div class="j-cell" style="background:rgba(255,255,255,0.09);">0.21</div><div class="j-cell" style="background:rgba(255,255,255,0.26);">1.00</div><div class="j-cell" style="background:rgba(255,255,255,0.03);">0.05</div>
+              <div class="j-row-lbl">Xfr</div><div class="j-cell" style="background:rgba(255,255,255,0.05);">0.11</div><div class="j-cell" style="background:rgba(255,255,255,0.07);">0.15</div><div class="j-cell" style="background:rgba(255,255,255,0.03);">0.05</div><div class="j-cell" style="background:rgba(255,255,255,0.26);">1.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE 10 · NEXT STEPS & NEW RESEARCH QUESTIONS (0:30)                  -->
+  <!-- ====================================================================== -->
+  <section class="slide" data-slide="10" data-time="0:30">
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">09 · What Comes Next</div>
+          <h2 class="slide-title">Unlocking the <span>+30 pt</span> Gap</h2>
+        </div>
+        <p class="slide-sub">Three concrete research directions directly opened by our findings.</p>
+      </div>
+
+      <div class="bento">
+        <div class="block stone c4" style="min-height: 240px;">
+          <span class="kicker" style="color:var(--blue); opacity:1;">Next Step 01 · Better Learners</span>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:21px; letter-spacing:-0.025em;">Decision-Gated CoT &amp; RL</h3>
+            <p style="margin:0; font-size:14.5px; color:var(--muted); line-height:1.5;">
+              Restrict rationale generation strictly to commitment screens—or follow SFT with outcome-rewarded RL (GRPO / SDPO)—to avoid both sparse suppression and navigation loops.
+            </p>
+          </div>
+        </div>
+
+        <div class="block stone c4" style="min-height: 240px;">
+          <span class="kicker" style="color:var(--blue); opacity:1;">Next Step 02 · Better Benchmarks</span>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:21px; letter-spacing:-0.025em;">High-Diversity Tacit Rules</h3>
+            <p style="margin:0; font-size:14.5px; color:var(--muted); line-height:1.5;">
+              Combine <strong>Uncertainty</strong> &amp; <strong>Transfer</strong> selectors on benchmarks with 1–2 demos per distinct company rule rather than repeating 4 patterns 6× each.
+            </p>
+          </div>
+        </div>
+
+        <div class="block dark c4" style="min-height: 240px;">
+          <span class="kicker" style="color:var(--blue-soft); opacity:1;">Next Step 03 · Real Humans</span>
+          <div>
+            <h3 style="margin:0 0 8px; font-size:21px; letter-spacing:-0.025em;">Human Workplace Study</h3>
+            <p style="margin:0; font-size:14.5px; color:rgba(255,255,255,0.72); line-height:1.5;">
+              Deploy our local-first QUILL Chrome extension in an IRB-approved study with real specialists to measure interruption cost, noisy human answers, and worker agency.
+            </p>
+          </div>
+        </div>
+
+        <div class="block blue c12" style="padding: 26px 32px; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+          <div>
+            <div style="font-size:28px; font-weight:800; letter-spacing:-0.03em;">Questions?</div>
+            <div style="font-family:var(--mono); font-size:12.5px; opacity:0.86; margin-top:4px;">QUILL · Rana Banankhah · ranab@stanford.edu · whyquill.com</div>
+          </div>
+          <div style="font-family:var(--mono); font-size:12px; opacity:0.90; text-align:right;">
+            4,140+ Locked Test Episodes · 90 Live Chrome Runs · $48 Total API Spend
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ==================== SLIDE 02 INTERACTIVE PROBLEM TOGGLE ====================
+    const PROB = {
+      partial: {
+        title: 'Lobby Lounge · Partial Top-Up (12 of 30 chairs)',
+        body: '18 walnut chairs stay in the room. Incumbent matches walnut at $190/chair. Challenger offers pale oak at $165/chair.',
+        click: 'Clicks-Only & Expert: Both pick Incumbent ($190). Looks identical in the recording.',
+        quill: 'QUILL asks “Why?” → Captures the rule: match finish ONLY when old chairs remain.',
+        chip: 'Observational Equivalence: Clicks Hide the Rule',
+        pass: true
+      },
+      full: {
+        title: 'East Lounge · Full Room Clear-Out (All 18 old chairs removed)',
+        body: 'Zero old chairs remain in the room. Incumbent is $190/chair; challenger meets all specs at $165/chair ($300 cheaper).',
+        click: 'Clicks-Only Agent: Still picks Incumbent ($190) — memorized habit fails!',
+        quill: 'QUILL-Trained Agent: Switches to Challenger ($165) — applies the learned rule.',
+        chip: 'Counterfactual Switch: Why Rationales Matter',
+        pass: false
+      }
+    };
+
+    function renderProb(k) {
+      const p = PROB[k];
+      document.getElementById('prob-screen-title').textContent = p.title;
+      document.getElementById('prob-screen-body').textContent = p.body;
+      document.getElementById('prob-click-agent').textContent = p.click;
+      document.getElementById('prob-quill-agent').textContent = p.quill;
+      const chip = document.getElementById('prob-chip');
+      chip.textContent = p.chip;
+      chip.className = 'chip ' + (p.pass ? 'pass' : 'fail');
+    }
+
+    document.querySelectorAll('#probSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#probSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProb(btn.dataset.case);
+      });
+    });
+
+    // ==================== SLIDE 06 INTERACTIVE VERBATIM QUOTES ====================
+    const QUOTES = [
+      {
+        q: 'Delivery (Step 15) · Q: “What missing cue would keep you from reserving a transfer yet?”',
+        b: '“The only visible blocker is that the transfer-quantity field is still blank; unclear whether any return option is also required.”',
+        tagB: 'Superficial UI Guess',
+        c: '“Only if transfer quantity or return details were missing, since the policy-supported zero-fee shuttle exception depended on covering just the uncovered shortage.”',
+        tagC: 'Exact Operational Rule'
+      },
+      {
+        q: 'Supplier (Step 1) · Q: “What cue would make the linked room scope document unreliable?”',
+        b: '“Uncertain: available pre-action evidence does not determine the governing rule.”',
+        tagB: 'Passive Observer Abstains',
+        c: '“A linked scope document would be unreliable if it were not clearly marked released, such as a draft or superseded plan, or if it conflicted with approval limits.”',
+        tagC: 'Document Precedence Rule'
+      },
+      {
+        q: 'Approval (Step 4) · Q: “If the authority register listed a temporary delegation entry, how would your next step change?”',
+        b: '“A temporary delegation entry would shift the next action from checking authority to choosing the corresponding disposition.”',
+        tagB: 'Generic Restatement',
+        c: '“A visible temporary delegation entry triggers an exception to default authority, so the next step is to open and verify its active dates and scope before resolving.”',
+        tagC: 'Exception Verification Rule'
+      }
+    ];
+
+    function renderQuote(i) {
+      const q = QUOTES[i];
+      document.getElementById('q-prompt').textContent = q.q;
+      document.getElementById('q-armB').textContent = q.b;
+      document.getElementById('q-tagB').textContent = q.tagB;
+      document.getElementById('q-armC').textContent = q.c;
+      document.getElementById('q-tagC').textContent = q.tagC;
+    }
+
+    document.querySelectorAll('#quoteSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#quoteSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuote(Number(btn.dataset.q));
+      });
+    });
+
+    // ==================== SLIDE 07 INTERACTIVE STUDY 1 CHART ====================
+    const S1 = {
+      '24t': {
+        kicker: 'Study 1a · 24 Demos · 180 Locked Unseen Tasks (Seed 42)',
+        chip: 'Low-Data Regime · QUILL #1',
+        delta: '+13.9 pts',
+        desc: 'QUILL (82.2%) beats Guessed Rationales (68.3%) by +13.9 pts (22W / 3L, p = 0.0002).',
+        sub: 'Also beats Clicks Only (77.2%) by +5.0 pts, cuts wrong plans 41 → 31, and boosts evidence checking +11.1 pts.',
+        note: 'When demos are scarce (2 per core pattern), captured expert rationales beat both passive guessing and pure click imitation.',
+        bars: [
+          { name: 'Arm C · QUILL Interview', meta: '148/180 · 91.7% evidence · 1 timeout', val: 82.2, cls: 'blue' },
+          { name: 'Arm A · Clicks Only', meta: '139/180 · 80.6% evidence · 0 timeouts', val: 77.2, cls: 'ink' },
+          { name: 'Arm B · Guessed Rationales', meta: '123/180 · 91.1% evidence · −8.9 pts vs clicks', val: 68.3, cls: 'fail' }
+        ]
+      },
+      '72t': {
+        kicker: 'Study 1b · 72 Demos (3× Scale) · 360 Arm-Cases (2 Seeds)',
+        chip: '3× Scale · Delivery 15W / 0L',
+        delta: '+6.9 pts',
+        desc: 'QUILL (79.2%) beats Guessed Rationales (72.2%) on both seeds (+26.7 pts, 15W/0L on Delivery).',
+        sub: 'Clicks Only catches up overall (81.9%, p=0.263 vs QUILL) by memorizing routine approvals (95%), but QUILL leads on evidence (+9.2 pts), inferable (+6.7 pts), and held-out expiring reservations (+3.3 pts).',
+        note: 'Entire −2.8 pt gap to Clicks Only = 11 timeouts (finished accuracy: 81.9% Clicks vs. 81.7% QUILL; fewer wrong plans for QUILL: 64 vs. 65).',
+        bars: [
+          { name: 'Arm A · Clicks Only', meta: '295/360 · 81.4% evidence · 65 wrong plans', val: 81.9, cls: 'ink' },
+          { name: 'Arm C · QUILL Interview', meta: '285/360 · 90.6% evidence · 64 wrong plans', val: 79.2, cls: 'blue' },
+          { name: 'Arm B · Guessed Rationales', meta: '260/360 · 97.5% evidence · 85 wrong plans', val: 72.2, cls: 'fail' }
+        ]
+      },
+      'diag': {
+        kicker: 'Inference-Time Upper Bound · 36 Unseen Dev Tasks (Qwen3.5-9B, No SFT)',
+        chip: 'True Signal Inside Captured Notes',
+        delta: '+50.0 pts',
+        desc: 'Giving captured QUILL notes directly at test time hits 80.6% vs. 30.6% for guessed notes.',
+        sub: 'Also beats no-note baseline (50.0%) by +30.6 pts across all three workflows (Delivery 7/12, Supplier 10/12, Approval 12/12).',
+        note: 'Proves the elicited rationales contain massive real decision signal—the challenge is teaching a 4B student to use them without SFT suppression.',
+        bars: [
+          { name: 'Arm C · QUILL Notes', meta: '29/36 · Delivery 58% · Supplier 83% · Approval 100%', val: 80.6, cls: 'blue' },
+          { name: 'Arm A · No Notes', meta: '18/36 · Delivery 33% · Supplier 33% · Approval 83%', val: 50.0, cls: 'ink' },
+          { name: 'Arm B · Guessed Notes', meta: '11/36 · Delivery 25% · Supplier 17% · Approval 50%', val: 30.6, cls: 'fail' }
+        ]
+      }
+    };
+
+    function renderS1(k) {
+      const d = S1[k];
+      document.getElementById('s1-kicker').textContent = d.kicker;
+      document.getElementById('s1-stat-chip').textContent = d.chip;
+      document.getElementById('s1-hero-delta').textContent = d.delta;
+      document.getElementById('s1-hero-desc').textContent = d.desc;
+      document.getElementById('s1-hero-sub').textContent = d.sub;
+      document.getElementById('s1-note').textContent = d.note;
+      const box = document.getElementById('s1-bars');
+      box.innerHTML = d.bars.map(b => `
+        <div class="chart-row">
+          <div class="chart-label-row">
+            <span><span class="chart-name">${b.name}</span> <span class="chart-meta">· ${b.meta}</span></span>
+            <span class="chart-val">${b.val.toFixed(1)}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg ${b.cls}" style="width:${b.val}%;"></div></div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#s1Seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#s1Seg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderS1(btn.dataset.s1);
+      });
+    });
+
+    // ==================== SLIDE NAVIGATION ====================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+
+    function updateSlideUI(idx) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+      const num = String(currentSlide + 1).padStart(2, '0');
+      document.getElementById('slideCounter').textContent = `${num} / ${slides.length}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+    }
+
+    function goToSlide(idx) {
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
+      slides[target].scrollIntoView({ behavior: 'smooth' });
+      updateSlideUI(target);
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+          const idx = slides.indexOf(entry.target);
+          if (idx !== -1) updateSlideUI(idx);
+        }
+      });
+    }, { threshold: [0.45, 0.7] });
+
+    slides.forEach(s => observer.observe(s));
+
+    document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      }
+    });
+
+    // Initial renders
+    renderProb('partial');
+    renderQuote(0);
+    renderS1('24t');
+    updateSlideUI(0);
+  </script>
+</body>
+</html>
