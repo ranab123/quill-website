@@ -123,9 +123,14 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+      gap: 28px;
+      flex-wrap: nowrap;
       margin-bottom: 4px;
+    }
+
+    .slide-header > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .slide-kicker {
@@ -140,10 +145,10 @@
 
     .slide-title {
       margin: 0;
-      font-size: clamp(30px, 3.6vw, 48px);
+      font-size: clamp(28px, 3.2vw, 44px);
       font-weight: 800;
       letter-spacing: -0.04em;
-      line-height: 1.04;
+      line-height: 1.05;
       color: var(--ink);
     }
 
@@ -151,11 +156,109 @@
 
     .slide-sub {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.45;
       color: var(--muted);
-      max-width: 480px;
+      flex: 0 1 390px;
+      max-width: 390px;
       text-align: right;
+    }
+
+    /* ==================== SLIDE 03 PIPELINE FLOW ==================== */
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .pipe-card {
+      background: var(--dark-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pipe-card.highlight {
+      background: #141B30;
+      border: 1.5px solid var(--blue);
+    }
+
+    .pipe-card.cobalt {
+      background: var(--blue);
+      border: 1px solid var(--blue);
+    }
+
+    .pipe-step {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-soft);
+    }
+
+    .pipe-card.cobalt .pipe-step {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .pipe-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+
+    .pipe-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.42;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .pipe-card.highlight .pipe-list {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .pipe-card.cobalt .pipe-list {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .pipe-list li {
+      position: relative;
+      padding-left: 12px;
+      overflow-wrap: break-word;
+    }
+
+    .pipe-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0.72;
+    }
+
+    .pipe-list li.accent-pass {
+      color: var(--pass-fg);
+      font-weight: 600;
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-soft);
     }
 
     /* ==================== SWISS BENTO BLOCKS ==================== */
@@ -495,9 +598,12 @@
     }
 
     /* ==================== RESPONSIVE ==================== */
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; }
-      .slide-sub { text-align: left; }
+      .slide-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .slide-sub { text-align: left; max-width: 100%; flex: auto; }
+      .pipeline-flow { grid-template-columns: 1fr; gap: 10px; }
+      .pipe-arrow { display: none; }
       .slide { padding: 48px 18px; }
     }
   </style>
@@ -619,52 +725,70 @@
       </div>
 
       <div class="bento">
-        <!-- Clean Custom SVG Architecture Diagram -->
-        <div class="block dark c12" style="padding: 26px 28px;">
-          <svg viewBox="0 0 1100 220" width="100%" style="display:block;" role="img" aria-label="QUILL 4-stage pipeline diagram">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9BB8FF" />
-              </marker>
-            </defs>
-            <!-- Stage 1 -->
-            <rect x="8" y="24" width="232" height="172" rx="3" fill="#171A22" stroke="rgba(255,255,255,0.12)" />
-            <text x="26" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">01 · RECORD ONCE</text>
-            <text x="26" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Isolated Browser Capture</text>
-            <text x="26" y="108" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Public clicks &amp; screens</text>
-            <text x="26" y="130" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Private expert brief kept separate</text>
-            <text x="26" y="152" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Hidden grader never leaks in</text>
+        <!-- Clean Responsive 4-Stage Architecture Diagram -->
+        <div class="block dark c12" style="padding: 26px 26px;">
+          <div class="pipeline-flow" role="img" aria-label="QUILL 4-stage pipeline diagram">
+            <div class="pipe-card">
+              <div class="pipe-step">01 · Record Once</div>
+              <h3 class="pipe-title">Isolated Browser Capture</h3>
+              <ul class="pipe-list">
+                <li>Public clicks &amp; screens</li>
+                <li>Private expert brief kept separate</li>
+                <li>Hidden grader never leaks in</li>
+              </ul>
+            </div>
 
-            <line x1="242" y1="110" x2="278" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+            <div class="pipe-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+                <line x1="1" y1="7" x2="18" y2="7" stroke="#9BB8FF" stroke-width="2" />
+                <path d="M15 2.5 L22 7 L15 11.5 Z" fill="#9BB8FF" />
+              </svg>
+            </div>
 
-            <!-- Stage 2 -->
-            <rect x="284" y="24" width="252" height="172" rx="3" fill="#141B30" stroke="#0038FF" stroke-width="1.6" />
-            <text x="302" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">02 · SELECTIVE REPLAY</text>
-            <text x="302" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Causal Observer (0–3 Qs)</text>
-            <text x="302" y="108" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Sees only clicks up to step t</text>
-            <text x="302" y="130" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Answer-blind question selection</text>
-            <text x="302" y="152" fill="rgba(255,255,255,0.78)" font-family="Inter, sans-serif" font-size="13">• Auto-audited ≤40-word pre-action note</text>
+            <div class="pipe-card highlight">
+              <div class="pipe-step">02 · Selective Replay</div>
+              <h3 class="pipe-title">Causal Observer (0–3 Qs)</h3>
+              <ul class="pipe-list">
+                <li>Sees only clicks up to step <em>t</em></li>
+                <li>Answer-blind question selection</li>
+                <li>Auto-audited ≤40-word pre-action note</li>
+              </ul>
+            </div>
 
-            <line x1="538" y1="110" x2="574" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+            <div class="pipe-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+                <line x1="1" y1="7" x2="18" y2="7" stroke="#9BB8FF" stroke-width="2" />
+                <path d="M15 2.5 L22 7 L15 11.5 Z" fill="#9BB8FF" />
+              </svg>
+            </div>
 
-            <!-- Stage 3 -->
-            <rect x="580" y="24" width="248" height="172" rx="3" fill="#171A22" stroke="rgba(255,255,255,0.12)" />
-            <text x="598" y="50" fill="#9BB8FF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">03 · MATCHED LORA SFT</text>
-            <text x="598" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Identical 3-Arm Training</text>
-            <text x="598" y="108" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Arm A: Clicks only</text>
-            <text x="598" y="130" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="13">• Arm B: Guessed from clicks</text>
-            <text x="598" y="152" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="13" font-weight="600">• Arm C: Real expert answer (QUILL)</text>
+            <div class="pipe-card">
+              <div class="pipe-step">03 · Matched LoRA SFT</div>
+              <h3 class="pipe-title">Identical 3-Arm Training</h3>
+              <ul class="pipe-list">
+                <li>Arm A: Clicks only</li>
+                <li>Arm B: Guessed from clicks</li>
+                <li class="accent-pass">Arm C: Real expert answer (QUILL)</li>
+              </ul>
+            </div>
 
-            <line x1="830" y1="110" x2="866" y2="110" stroke="#9BB8FF" stroke-width="2" marker-end="url(#arrow)" />
+            <div class="pipe-arrow" aria-hidden="true">
+              <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+                <line x1="1" y1="7" x2="18" y2="7" stroke="#9BB8FF" stroke-width="2" />
+                <path d="M15 2.5 L22 7 L15 11.5 Z" fill="#9BB8FF" />
+              </svg>
+            </div>
 
-            <!-- Stage 4 -->
-            <rect x="872" y="24" width="220" height="172" rx="3" fill="#0038FF" />
-            <text x="890" y="50" fill="rgba(255,255,255,0.82)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">04 · SOLO DEPLOY</text>
-            <text x="890" y="82" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Independent 4B Agent</text>
-            <text x="890" y="108" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Qwen3.5-4B alone in browser</text>
-            <text x="890" y="130" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Zero expert, notes, or hints</text>
-            <text x="890" y="152" fill="rgba(255,255,255,0.90)" font-family="Inter, sans-serif" font-size="13">• Graded on unseen switches</text>
-          </svg>
+            <div class="pipe-card cobalt">
+              <div class="pipe-step">04 · Solo Deploy</div>
+              <h3 class="pipe-title">Independent 4B Agent</h3>
+              <ul class="pipe-list">
+                <li>Qwen3.5-4B alone in browser</li>
+                <li>Zero expert, notes, or hints</li>
+                <li>Graded on unseen switches</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <!-- 3 Key Differentiators -->
