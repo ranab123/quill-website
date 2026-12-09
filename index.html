@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUILL — Questioning to Uncover Implicit Logic for Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #0038FF;
+      --blue-dark: #002AD1;
+      --bg: #FFFFFF;
+      --stone: #F4F5F8;
+      --stone-deep: #EAECEF;
+      --dark: #0F1116;
+      --dark-2: #171A22;
+      --ink: #0E1015;
+      --muted: #5A606E;
+      --hairline: rgba(14, 16, 21, 0.08);
+      --dark-hairline: rgba(255, 255, 255, 0.08);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    /* ==================== TOP HEADER (Rana's Figma DNA) ==================== */
+    .top-header {
+      padding: 12px 0 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      margin: 0;
+      font-size: clamp(64px, 9.2vw, 118px);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.78;
+      color: var(--blue);
+      user-select: none;
+    }
+
+    .subtitle {
+      margin: 0;
+      text-align: right;
+      font-size: clamp(18px, 2.3vw, 29px);
+      font-weight: 500;
+      letter-spacing: -0.028em;
+      line-height: 1.14;
+      color: var(--blue);
+    }
+
+    nav.links {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    nav.links a {
+      text-decoration: none;
+      background: var(--stone);
+      color: var(--blue);
+      border-radius: 2px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    nav.links a .arrow {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 500;
+      transition: transform 0.16s ease;
+    }
+
+    nav.links a:hover {
+      background: var(--dark);
+      color: #FFFFFF;
+    }
+
+    nav.links a:hover .arrow {
+      transform: translate(2px, -2px);
+    }
+
+    nav.links a.primary {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    nav.links a.primary:hover {
+      background: var(--blue-dark);
+    }
+
+    nav.links a.primary:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* ==================== CLEAN BLOCKY SWISS GRID ==================== */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .block {
+      border-radius: 2px;
+      padding: 32px 32px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 0;
+    }
+
+    .block.stone {
+      background: var(--stone);
+      color: var(--ink);
+    }
+
+    .block.white {
+      background: var(--stone);
+      color: var(--ink);
+    }
+
+    .block.blue {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .block.dark {
+      background: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.52;
+      margin-bottom: 16px;
+    }
+
+    /* ---------- ROW 1: PITCH BLOCK (5 cols) + INTERACTIVE DEMO BLOCK (7 cols) ---------- */
+    .pitch-block {
+      grid-column: span 5;
+      min-height: 360px;
+    }
+
+    .pitch-headline {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.038em;
+      line-height: 1.06;
+    }
+
+    .pitch-headline span { color: var(--blue); }
+
+    .pitch-sub {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      line-height: 1.52;
+      color: var(--muted);
+    }
+
+    .chrome-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      background: var(--dark);
+      color: #FFFFFF;
+      border-radius: 2px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      transition: background 0.16s ease;
+    }
+
+    .chrome-cta:hover {
+      background: var(--blue);
+    }
+
+    .chrome-cta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chrome-cta .arrow {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 500;
+      transition: transform 0.16s ease;
+    }
+
+    .chrome-cta:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* Interactive Demo Block (Dark Obsidian) */
+    .demo-block {
+      grid-column: span 7;
+      min-height: 360px;
+      gap: 20px;
+    }
+
+    .demo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.56);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .seg button:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .seg button.active {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .wf-pills {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .wf-pill {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.52);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .wf-pill:hover { color: #fff; }
+
+    .wf-pill.active {
+      color: var(--ink);
+      background: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .demo-cards {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .mini-card {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+      border-radius: 2px;
+      padding: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mini-card.accent {
+      background: #141B30;
+      border: 1px solid rgba(59, 108, 255, 0.32);
+    }
+
+    .mini-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .mini-card.accent .mini-label { color: #9BB8FF; }
+
+    .mini-big {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      color: #fff;
+      margin: 6px 0 0;
+    }
+
+    .mini-sub {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.68);
+      margin: 0;
+    }
+
+    .mini-q {
+      font-size: 12.5px;
+      color: #9BB8FF;
+      line-height: 1.45;
+      padding-top: 12px;
+      border-top: 1px solid var(--dark-hairline);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .status-chip.pass { background: rgba(16, 185, 129, 0.14); color: #6EE7B7; }
+    .status-chip.fail { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; }
+
+    /* ---------- ROW 2: 3-STEP FLOW BLOCK (8 cols) + HERO STAT BLOCK (4 cols, Solid Cobalt) ---------- */
+    .flow-block {
+      grid-column: span 8;
+      padding: 30px 32px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .flow-tile {
+      background: #FFFFFF;
+      border: 0;
+      border-radius: 2px;
+      padding: 20px 20px;
+    }
+
+    .flow-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .flow-tile h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .flow-tile p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    .hero-stat-block {
+      grid-column: span 4;
+      min-height: 220px;
+    }
+
+    .big-num {
+      font-size: clamp(52px, 5.5vw, 72px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+      margin: 6px 0 12px;
+    }
+
+    .stat-caption {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      opacity: 0.90;
+    }
+
+    /* ---------- ROW 3: THREE CLEAN STAT BLOCKS (4 + 4 + 4 cols) ---------- */
+    .stat-block {
+      grid-column: span 4;
+      min-height: 168px;
+    }
+
+    .mid-num {
+      font-size: clamp(38px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      margin: 4px 0 10px;
+    }
+
+    .stat-block.stone .mid-num { color: var(--ink); }
+    .stat-block.dark .mid-num { color: #FFFFFF; }
+    .stat-block p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .stat-block.dark p { color: rgba(255, 255, 255, 0.65); }
+
+    /* ---------- ROW 4: FULL-WIDTH QUICKSTART BLOCK (12 cols) ---------- */
+    .qs-block {
+      grid-column: span 12;
+      padding: 32px 32px;
+      display: grid;
+      grid-template-columns: 0.34fr 0.66fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .qs-block h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .qs-block p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .qs-steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .qs-step {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+      border-radius: 2px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .qs-step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #7FA4FF;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .qs-step-text {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .qs-step-text code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #B4CBFF;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 2px;
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      margin-top: 28px;
+      padding: 12px 4px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #8A90A0;
+    }
+
+    footer a { color: var(--blue); text-decoration: none; }
+
+    @media (max-width: 920px) {
+      .pitch-block, .demo-block, .flow-block, .hero-stat-block, .stat-block, .qs-block { grid-column: span 12; }
+      .demo-cards, .flow-grid, .qs-block, .qs-steps, nav.links { grid-template-columns: 1fr; }
+      .subtitle { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="top-header">
+      <div class="brand-row">
+        <h1 class="wordmark">QUILL</h1>
+        <p class="subtitle">Questioning to Uncover<br />Implicit Logic for Learning</p>
+      </div>
+      <nav class="links" aria-label="Primary navigation">
+        <a href="#start"><span>github</span><span class="arrow">↗</span></a>
+        <a href="#results"><span>paper</span><span class="arrow">↗</span></a>
+        <a class="primary" href="#start"><span>get started</span><span class="arrow">→</span></a>
+      </nav>
+    </header>
+
+    <!-- ==================== BENTO BLOCKS ==================== -->
+    <main class="bento">
+
+      <!-- BLOCK 1: PITCH + CHROME CTA (5 cols) -->
+      <section class="block stone pitch-block">
+        <div>
+          <h2 class="pitch-headline">Record work.<br />Ask <span>why</span>.<br />Train agents.</h2>
+          <p class="pitch-sub">
+            QUILL is a Chrome extension that turns how you work into AI training data. Unlike tools that only log clicks and screenshots, it asks a few quick “why” questions as you go to capture your reasoning, producing richer traces and better-performing agents.
+          </p>
+        </div>
+        <a class="chrome-cta" href="#start">
+          <span class="chrome-cta-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 8.4H20.6M8.9 13.8L4.6 6.4M15.1 13.8L10.8 21.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Add QUILL to Chrome</span>
+          </span>
+          <span class="arrow">→</span>
+        </a>
+      </section>
+
+      <!-- BLOCK 2: INTERACTIVE COMPARISON (7 cols, Dark Obsidian) -->
+      <section class="block dark demo-block" aria-label="Interactive arm comparison">
+        <div class="demo-top">
+          <div class="seg">
+            <button data-arm="A" type="button">Action only</button>
+            <button data-arm="B" type="button">Guessed</button>
+            <button class="active" data-arm="C" type="button">QUILL</button>
+          </div>
+          <div class="wf-pills">
+            <button class="wf-pill active" data-wf="0" type="button">Delivery</button>
+            <button class="wf-pill" data-wf="1" type="button">Supplier</button>
+            <button class="wf-pill" data-wf="2" type="button">Approval</button>
+          </div>
+        </div>
+
+        <div class="demo-cards">
+          <div class="mini-card">
+            <div>
+              <div class="mini-label">Recorded Click</div>
+              <div class="mini-big" id="d-action"></div>
+              <p class="mini-sub" id="d-context" style="margin-top:8px;"></p>
+            </div>
+            <div class="mini-q" id="d-q"></div>
+          </div>
+
+          <div class="mini-card accent">
+            <div>
+              <div class="mini-label" id="d-arm-label"></div>
+              <div class="mini-big" id="d-rule"></div>
+              <p class="mini-sub" id="d-detail" style="margin-top:8px;"></p>
+            </div>
+            <span class="status-chip pass" id="d-status"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 3: 3-STEP FLOW (8 cols) -->
+      <section class="block white flow-block">
+        <div class="flow-grid" style="margin-top:0; height:100%;">
+          <div class="flow-tile">
+            <div class="flow-num">01</div>
+            <h3>Record</h3>
+            <p>A Loom-style floating widget captures steps and screenshots on one opt-in tab.</p>
+          </div>
+          <div class="flow-tile">
+            <div class="flow-num">02</div>
+            <h3>Ask</h3>
+            <p>At key decisions, QUILL slides out 0–3 quick questions. Reply by voice, text, or snooze.</p>
+          </div>
+          <div class="flow-tile">
+            <div class="flow-num">03</div>
+            <h3>Export</h3>
+            <p>Review steps locally and save a ready-to-train task folder for any agent or model.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 4: HERO STAT (4 cols, Solid Cobalt Blue) -->
+      <section class="block blue hero-stat-block" id="results">
+        <div class="kicker" style="opacity:0.78;">Why Rationales Matter</div>
+        <div>
+          <div class="big-num">+50 pts</div>
+          <p class="stat-caption">Captured rationales hit <strong>80.6%</strong> vs. <strong>30.6%</strong> for guessed rationales across 36 unseen cases.</p>
+        </div>
+      </section>
+
+      <!-- BLOCK 5–7: THREE SCANNABLE METRIC BLOCKS -->
+      <section class="block stone stat-block">
+        <div class="kicker">Zero Clutter</div>
+        <div>
+          <div class="mid-num">0–3</div>
+          <p>Questions per task, only at ambiguous decisions—answer by voice or snooze to end.</p>
+        </div>
+      </section>
+
+      <section class="block stone stat-block">
+        <div class="kicker">Local &amp; Private</div>
+        <div>
+          <div class="mid-num">$0</div>
+          <p>Free offline mode with opt-in tab capture and automatic password, API key &amp; SSN redaction.</p>
+        </div>
+      </section>
+
+      <section class="block dark stat-block">
+        <div class="kicker">Research Validated</div>
+        <div>
+          <div class="mid-num">288</div>
+          <p>Zero-overlap procurement cases testing standalone 4B LoRA agents on QUILL traces.</p>
+        </div>
+      </section>
+
+      <!-- BLOCK 8: QUICKSTART (12 cols, Dark) -->
+      <section class="block dark qs-block" id="start">
+        <div>
+          <div class="kicker">Get Started</div>
+          <h3>Try it in Chrome in 10 seconds</h3>
+          <p>Zero build step. Zero server. Works locally out of the box.</p>
+        </div>
+        <div class="qs-steps">
+          <div class="qs-step">
+            <span class="qs-step-num">01</span>
+            <span class="qs-step-text">Open <code>chrome://extensions</code> and turn <strong>Developer mode</strong> on.</span>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">02</span>
+            <span class="qs-step-text">Click <strong>Load unpacked</strong> and select the <code>Extension/</code> folder.</span>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">03</span>
+            <span class="qs-step-text">Open any tab, click <strong>QUILL</strong>, name your task, and hit <strong>Start</strong>.</span>
+          </div>
+          <div class="qs-step">
+            <span class="qs-step-num">04</span>
+            <span class="qs-step-text">Hit <strong>Stop</strong> to review steps and export your ready-to-train task folder.</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <span>QUILL · Rana Banankhah · Stanford CS 329Z</span>
+      <span><a href="#start">github</a> &nbsp;·&nbsp; <a href="#results">paper</a></span>
+    </footer>
+
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        action: 'Reserve a transfer · 15 sets',
+        context: 'Friday shipment is 15 sets short. Sister hotel has 15 free sets + $0 shuttle.',
+        q: 'Q: Why not expedite freight instead?',
+        A: { label: 'Arm A · Action only', rule: 'No rule captured', detail: 'Student only memorizes the click. Fails when donor stock is reserved.', pass: false, status: 'Misses counterfactual' },
+        B: { label: 'Arm B · Guessed from clicks', rule: '“Transfer qty is blank; return unclear.”', detail: 'Focuses on form state and misses the zero-fee shuttle & return policy.', pass: false, status: 'Misses hidden rule' },
+        C: { label: 'Arm C · QUILL Interview', rule: 'Cover only the Friday gap via free shuttle.', detail: 'Uses uncommitted sister-site stock + Monday return before paying freight.', pass: true, status: 'Learns exact rule' }
+      },
+      {
+        action: 'Open “Refresh scope · released”',
+        context: 'Two lounge chair quotes meet specs. One is $25/unit cheaper.',
+        q: 'Q: When would the scope doc be unreliable?',
+        A: { label: 'Arm A · Action only', rule: 'No rule captured', detail: 'Student clicks the link without knowing why released scope overrides drafts.', pass: false, status: 'Misses counterfactual' },
+        B: { label: 'Arm B · Guessed from clicks', rule: '“Uncertain from visible evidence.”', detail: 'Passive observer abstains—cannot infer document precedence from clicks.', pass: false, status: 'Abstains on rule' },
+        C: { label: 'Arm C · QUILL Interview', rule: 'Only trust scopes marked released.', detail: 'Rejects draft or superseded plans and checks finish matching on partial refreshes.', pass: true, status: 'Learns exact rule' }
+      },
+      {
+        action: 'Open “Delegation register”',
+        context: 'Request fits inside remaining budget, but regional approver may be on leave.',
+        q: 'Q: What if a temporary delegate is listed?',
+        A: { label: 'Arm A · Action only', rule: 'No rule captured', detail: 'Student sees the click but not how delegation dates override default routing.', pass: false, status: 'Misses counterfactual' },
+        B: { label: 'Arm B · Guessed from clicks', rule: '“Shift to choosing a disposition.”', detail: 'Generic restatement—does not specify checking active delegation dates.', pass: false, status: 'Vague guess' },
+        C: { label: 'Arm C · QUILL Interview', rule: 'Verify active delegation dates first.', detail: 'Routes to active dated delegate on leave; holds if delegation expired.', pass: true, status: 'Learns exact rule' }
+      }
+    ];
+
+    let wf = 0, arm = 'C';
+    function render() {
+      const d = DATA[wf];
+      const a = d[arm];
+      document.getElementById('d-action').textContent = d.action;
+      document.getElementById('d-context').textContent = d.context;
+      document.getElementById('d-q').textContent = arm === 'A' ? 'No question asked.' : d.q;
+      document.getElementById('d-arm-label').textContent = a.label;
+      document.getElementById('d-rule').textContent = a.rule;
+      document.getElementById('d-detail').textContent = a.detail;
+      const st = document.getElementById('d-status');
+      st.textContent = a.status;
+      st.className = 'status-chip ' + (a.pass ? 'pass' : 'fail');
+    }
+
+    document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+      arm = b.dataset.arm;
+      document.querySelectorAll('.seg button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render();
+    }));
+
+    document.querySelectorAll('.wf-pill').forEach(b => b.addEventListener('click', () => {
+      wf = Number(b.dataset.wf);
+      document.querySelectorAll('.wf-pill').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render();
+    }));
+
+    render();
+  </script>
+</body>
+</html>
