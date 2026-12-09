@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>QUILL · Private Presenter Console (/demopriv)</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #0038FF;
+      --blue-soft: #9BB8FF;
+      --bg: #0B0D12;
+      --card: #13161E;
+      --card-active: #161C2C;
+      --ink: #FFFFFF;
+      --muted: rgba(255, 255, 255, 0.58);
+      --hairline: rgba(255, 255, 255, 0.09);
+      --pass-bg: rgba(16, 185, 129, 0.16);
+      --pass-fg: #6EE7B7;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-fg: #FCD34D;
+      --fail-bg: rgba(244, 63, 94, 0.18);
+      --fail-fg: #FDA4AF;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 110px;
+    }
+
+    /* ==================== STICKY TOP TIMER CONSOLE ==================== */
+    .console-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .progress-line {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7%;
+      background: var(--blue);
+      transition: width 0.25s ease;
+    }
+
+    .console-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .timer-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-readout {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      min-width: 92px;
+    }
+
+    .timer-readout.warn { color: var(--warn-fg); }
+    .timer-readout.over { color: var(--fail-fg); }
+
+    .elapsed-readout {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .pace-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 10px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .pace-pill.on { background: var(--pass-bg); color: var(--pass-fg); }
+    .pace-pill.behind { background: var(--fail-bg); color: var(--fail-fg); }
+    .pace-pill.ahead { background: var(--warn-bg); color: var(--warn-fg); }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 2px;
+      padding: 9px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.09);
+      transition: background 0.14s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn.primary { background: var(--blue); }
+    .btn.primary:hover { background: #002AD1; }
+    .btn.running { background: #E11D48; }
+
+    /* ==================== MAIN SEQUENTIAL STREAM ==================== */
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setup-strip {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .setup-strip a {
+      color: var(--blue-soft);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .beat {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .beat.done {
+      opacity: 0.44;
+    }
+
+    .beat.active {
+      background: var(--card-active);
+      border: 1.5px solid var(--blue);
+      opacity: 1;
+    }
+
+    .beat.live-demo {
+      border-left: 4px solid #F43F5E;
+    }
+
+    .beat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .beat-slide {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-soft);
+    }
+
+    .beat-num {
+      background: var(--blue);
+      color: #FFFFFF;
+      padding: 3px 8px;
+      border-radius: 1px;
+    }
+
+    .beat-time {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cue-box {
+      background: rgba(0, 56, 255, 0.16);
+      border: 1px solid rgba(59, 108, 255, 0.42);
+      border-radius: 2px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #E0EAFF;
+    }
+
+    .beat.live-demo .cue-box {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #FFE4E6;
+    }
+
+    .cue-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--blue);
+      color: #FFFFFF;
+      padding: 3px 7px;
+      border-radius: 1px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .beat.live-demo .cue-tag {
+      background: #E11D48;
+    }
+
+    .say-box {
+      font-size: 17.5px;
+      line-height: 1.62;
+      color: #FF6B81;
+    }
+
+    .say-box strong {
+      color: #FF3B5C;
+      font-weight: 800;
+    }
+
+    .say-box .num {
+      color: #FFB3C1;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 107, 129, 0.55);
+      text-underline-offset: 3px;
+    }
+
+    .say-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .say-list li {
+      margin-bottom: 6px;
+    }
+
+    .beat-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ==================== Q&A SECTION ==================== */
+    .qa-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qa-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue-soft);
+      margin: 0 0 4px;
+    }
+
+    details.qa-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      padding: 14px 18px;
+    }
+
+    details.qa-card summary {
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    details.qa-card summary::after {
+      content: '+';
+      font-family: var(--mono);
+      color: var(--blue-soft);
+      font-size: 16px;
+    }
+
+    details.qa-card[open] summary::after {
+      content: '−';
+    }
+
+    details.qa-card p {
+      margin: 12px 0 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    /* ==================== BOTTOM QUICK-NEXT BAR ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--hairline);
+      padding: 10px 20px;
+      z-index: 95;
+    }
+
+    .bottom-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="console-bar">
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="console-inner">
+      <div class="timer-group">
+        <div class="timer-readout" id="timerReadout">07:00</div>
+        <div>
+          <div class="elapsed-readout" id="elapsedReadout">Elapsed 00:00 / 07:00</div>
+          <div style="margin-top:4px;"><span class="pace-pill" id="pacePill">READY · PRESS START</span></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="startPauseBtn">Start 7:00 Timer</button>
+        <button type="button" class="btn" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="prevBtn">← Prev</button>
+        <button type="button" class="btn primary" id="nextBtn">Next Beat →</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="setup-strip">
+      <span><strong>Private Presenter Console · 14 Sequential Beats (7:00)</strong> — Press <code>Space</code> or <code>→</code> to step forward, click any card to jump.</span>
+      <a href="/demo" target="_blank" rel="noopener">Open clean audience slides (/demo) ↗</a>
+    </div>
+
+    <div id="beatsContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+    <!-- 3-MINUTE Q&A CHEAT SHEET -->
+    <section class="qa-section" aria-label="3-minute Q&A cheat sheet">
+      <h2 class="qa-title">3-Minute Q&amp;A Cheat Sheet (Tap to Expand)</h2>
+
+      <details class="qa-card">
+        <summary>Why did you use a simulated GPT-5.4 buyer instead of real humans?</summary>
+        <p>We used a simulated buyer first to get <strong>100% causal control</strong>—recording 72 balanced demos, asking Arms B and C the exact same questions at the exact same steps, and testing 4 questioning policies across 4,140 locked episodes without human-fatigue or wording confounds. Now that Study 2 tells us Uncertainty and Transfer work best, and the privacy-safe Chrome extension is built, an IRB-approved real human study is the direct next step.</p>
+      </details>
+
+      <details class="qa-card">
+        <summary>Why didn’t Arm C beat Arm A overall at 72 demos, even though it beat Arm A at 24 demos?</summary>
+        <p>Three clean reasons separated by our data: (1) At 72 demos, each of the 4 core patterns repeated 6 times, letting clicks-only saturate routine Approvals (95%)—yet Arm C still beat Arm A on held-out <strong>inferable (+6.7 pts)</strong>, <strong>expiring reservations (+3.3 pts)</strong>, and <strong>evidence checking (+9.2 pts)</strong>. (2) Sparse-note SFT emitted <strong>0/6,624 notes</strong> at test time. (3) Study 2 proved Study 1’s Rule Pairs selector was our weakest selector (−13.3 pts behind Uncertainty).</p>
+      </details>
+
+      <details class="qa-card">
+        <summary>Did you leak the Sealed Test when tuning Uncertainty’s threshold from 0.50 to 0.30?</summary>
+        <p>No—strictly zero test peeking. We ran a 3-trace calibration check solely on 3 <strong>training</strong> traces (<code>TRAIN-D-01</code>, <code>TRAIN-S1-01</code>, <code>TRAIN-A1-01</code>), saw that 0.50 asked 0 questions on Delivery and Approval (max scores 0.365–0.385), lowered it to <code>0.30 + 0.05k</code> using only those 3 training traces, and evaluated once on the locked 180-case Sealed Test.</p>
+      </details>
+
+      <details class="qa-card">
+        <summary>How do we trust the simulator results vs. running all 4,140 episodes in live Chrome?</summary>
+        <p>Running 4,140 live Chromium rollouts would take ~25 hours of rendering overhead. To guarantee zero simulator drift, I ran a 30-task live Chromium audit (<strong>90 real browser runs, 1,626 steps</strong>), caught and fixed three tiny SQLite/DOM formatting differences, and mechanically proved <strong>1,626/1,626 steps (100.0%) byte-for-byte identical model inputs</strong> and <strong>30/30 exact pass and step match</strong> against live Chrome.</p>
+      </details>
+
+      <details class="qa-card">
+        <summary>How would you fix the Dense-CoT browsing loop from Study 1c?</summary>
+        <p>Two direct fixes: (1) <strong>Decision-screen-gated CoT</strong>—only supervise and emit a note on the <em>Resolve request</em> commitment screen, keeping navigation clicks pure action-only so generic navigation cues can never trap the model; or (2) <strong>outcome-rewarded RL (GRPO / SDPO)</strong> after SFT so the model is rewarded only for the final database state while generating its own reasoning.</p>
+      </details>
+    </section>
+  </main>
+
+  <div class="bottom-nav">
+    <div class="bottom-inner">
+      <span id="bottomCounter" style="color:var(--blue-soft);">Beat 01 / 14 · Slide 01</span>
+      <span style="color:var(--muted);">Shortcuts: <code>Space</code> / <code>→</code> Next &nbsp;·&nbsp; <code>←</code> Prev &nbsp;·&nbsp; <code>T</code> Timer</span>
+    </div>
+  </div>
+
+  <script>
+    const BEATS = [
+      {
+        slide: 'Slide 01 · Title',
+        window: '0:00 → 0:20',
+        targetStartSec: 0,
+        targetEndSec: 20,
+        cueTag: 'OPEN',
+        cue: 'Stand on Slide 01 (“QUILL · Record work. Ask why. Train agents.”). Smile, pause 1 second, and hit the hook cleanly.',
+        say: 'Hi everyone, I’m Rana. Today I’m presenting <strong>QUILL</strong> — <em>Questioning to Uncover Implicit Logic for Learning</em>. It’s a Chrome extension and selective-interview framework for teaching small, standalone browser agents not just <strong>what</strong> an expert clicked, but <strong>why</strong> they made that judgment.',
+        nextHint: 'Scroll / press → to Slide 02 (The Problem)'
+      },
+      {
+        slide: 'Slide 02 · The Problem (Part 1)',
+        window: '0:20 → 0:45',
+        targetStartSec: 20,
+        targetEndSec: 45,
+        cueTag: 'POINT TO',
+        cue: 'Point to the dark card on Slide 02 (“Partial Refresh · 18 walnut chairs stay · $190 vs $165”). Do NOT click the toggle yet.',
+        say: 'Imagine watching a senior hotel buyer order replacement lounge chairs. On screen, she picks a <span class="num">$190</span> vendor over a <span class="num">$165</span> competitor. From her clicks alone, an AI agent cannot tell <strong>why</strong>. Does this hotel always stick with its usual vendor? Or did she only pay extra because 18 walnut chairs are staying in the room and the wood finish has to match?',
+        nextHint: 'Next: Click the “Full Clear-Out (Unseen Flip)” toggle'
+      },
+      {
+        slide: 'Slide 02 · The Problem (Part 2)',
+        window: '0:45 → 1:05',
+        targetStartSec: 45,
+        targetEndSec: 65,
+        cueTag: 'CLICK + POINT',
+        cue: 'CLICK “Full Clear-Out (Unseen Flip)” on Slide 02, then gesture right to the 3 stone cards (“Copy Clicks Only / Guess Reasoning / Narrate Every Click”).',
+        say: 'The next time a whole room is cleared out, a clicks-only agent repeats the habit and wastes <span class="num">$300</span> — while an agent that learned the actual rule switches to the cheaper vendor. Existing approaches hit a wall here: <strong>copying clicks</strong> breaks on flips; <strong>guessing reasoning afterward</strong> from silent clicks (like WebCoT) invents plausible but wrong rules; and asking real employees to <strong>narrate every click</strong> of a 20-step workflow is way too intrusive.',
+        nextHint: 'Scroll / press → to Slide 03 (QUILL Pipeline)'
+      },
+      {
+        slide: 'Slide 03 · Our Approach: QUILL',
+        window: '1:05 → 1:55',
+        targetStartSec: 65,
+        targetEndSec: 115,
+        cueTag: 'POINT L → R',
+        cue: 'Sweep left-to-right across the 4 SVG stages (01 Record Once → 02 Causal Observer → 03 Matched LoRA → 04 Solo Deploy), then point to the 3 bottom design cards.',
+        say: 'QUILL takes a practical middle ground: <strong>selective replay interviewing</strong>. <ul class="say-list"><li><strong>Stage 1:</strong> Record the expert’s browser session once under strict 3-tier isolation — public clicks, private buyer context, and hidden grades never mix.</li><li><strong>Stage 2:</strong> A causal observer replays only public clicks step by step — never peeking at the future — and pauses at just <span class="num">0 to 3</span> pivotal moments to ask a sharp “why” question.</li><li><strong>Two key design choices:</strong> selection is <strong>answer-blind</strong> (earlier answers never change later questions, so guessed Arm B and QUILL Arm C get identical questions), and every note is mechanically audited under <span class="num">40 words</span> for zero post-click leaks.</li><li><strong>Stages 3–4:</strong> We LoRA fine-tune a small <span class="num">4B</span> student (<code>Qwen3.5-4B</code>) and deploy it completely alone — zero expert, zero notes, zero hints.</li></ul>',
+        nextHint: 'Scroll / press → to Slide 04, then SWITCH TO TAB 2 for Live Demo'
+      },
+      {
+        slide: 'Slide 04 · Live Chrome Extension Demo (Setup)',
+        window: '1:55 → 2:10',
+        targetStartSec: 115,
+        targetEndSec: 130,
+        liveDemo: true,
+        cueTag: 'SWITCH TO TAB 2',
+        cue: 'Pause briefly on Slide 04, then SWITCH TO TAB 2. Click the pinned QUILL toolbar icon → show Task selector, “While I work” mode, and “Uncertainty” policy → click “Start Recording This Tab”.',
+        say: 'Before showing benchmark numbers, let me show the actual <strong>QUILL Chrome extension</strong> running live. I’ll open QUILL on this opted-in tab, pick a task folder and our Uncertainty policy, and hit <strong>Start Recording</strong>.',
+        nextHint: 'Stay on Tab 2 · Show floating bar & live question card'
+      },
+      {
+        slide: 'Slide 04 · Live Chrome Extension Demo (Capture & Ask)',
+        window: '2:10 → 2:35',
+        targetStartSec: 130,
+        targetEndSec: 155,
+        liveDemo: true,
+        cueTag: 'LIVE DEMO · TAB 2',
+        cue: 'Point to the floating bottom-right bar. Make 2 quick clicks on the page (or click “+ Why” to show the slide-out question card). Point out Mic (voice), Type, and “Ask at End” snooze.',
+        say: 'Notice the Loom-style floating bar — it runs in an isolated Shadow DOM so it never pollutes the captured page. As I work, QUILL stays silent on routine clicks and only slides out a quick <strong>“why” card</strong> at key decisions — I can reply by voice, type a sentence, or snooze it to the end.',
+        nextHint: 'Stay on Tab 2 · Hit Stop → Show Review Studio & Export'
+      },
+      {
+        slide: 'Slide 04 · Live Chrome Extension Demo (Review & Export)',
+        window: '2:35 → 2:55',
+        targetStartSec: 155,
+        targetEndSec: 175,
+        liveDemo: true,
+        cueTag: 'STOP + RETURN TAB 1',
+        cue: 'Click STOP → Review Studio opens automatically. Point to: (1) auto-redaction + drag censor box, (2) Export SFT JSONL + PLAYBOOK.md. Then SWITCH BACK TO TAB 1 → Slide 05.',
+        say: 'When I hit Stop, everything stays <strong>100% local</strong> in the Review Studio. Passwords, API keys, and SSNs are auto-redacted, I can drag black censor boxes over any screenshot region, and with one click I export both ready-to-train <strong>SFT JSONL</strong> and a compiled <strong>PLAYBOOK.md</strong>. Now let’s see how well this actually trains agents.',
+        nextHint: 'Back on Tab 1 · Slide 05 (Alder House Benchmark)'
+      },
+      {
+        slide: 'Slide 05 · Benchmark: Alder House',
+        window: '2:55 → 3:40',
+        targetStartSec: 175,
+        targetEndSec: 220,
+        cueTag: 'POINT TO',
+        cue: 'Point to the 3 workflow cards (blue “Held-out” pills), then the 4 disjoint splits (15 → 24/72 → 36 → 180), then the Cobalt “100% Live Chrome Parity” block.',
+        say: 'To evaluate QUILL cleanly without LLM-as-a-judge noise or data leaks, I built <strong>Alder House</strong> — a local Chromium/SQLite procurement desk across three workflows: <strong>split deliveries</strong>, <strong>vendor selection</strong>, and <strong>approval exceptions</strong>, all under general company policies. We generated <span class="num">288</span> cases across <strong>4 strictly zero-overlap splits</strong> — different hotels, vendors, staff, dates, and IDs — ending in <span class="num">180</span> locked test tasks arranged as 60 counterfactual <em>anchor / switch / stay</em> triples, plus <strong>3 held-out rule combinations never seen in training</strong>. And to make fast evaluation trustworthy, I audited <span class="num">90</span> live headless Chrome runs against our simulator, fixed 3 subtle SQLite/DOM drifts it caught, and proved <span class="num">1,626 / 1,626</span> steps — <strong>100% byte-for-byte identical inputs</strong> — and <strong>30/30 exact match</strong> with live Chrome.',
+        nextHint: 'Scroll / press → to Slide 06 (Setup & Verbatim Notes)'
+      },
+      {
+        slide: 'Slide 06 · Experiment Setup & Real Quotes',
+        window: '3:40 → 4:20',
+        targetStartSec: 220,
+        targetEndSec: 260,
+        cueTag: 'POINT + CLICK',
+        cue: 'Glance left at the 3 setup cards (“0/6 zero-shot”, “No LLM-Judge”), then CLICK “Supplier” on the dark quote card and compare Arm B vs. Arm C.',
+        say: 'Our setup is strictly matched: a GPT-5.4 senior buyer (validated at <span class="num">15/15</span> credible demos vs. 2/5 without the brief), a standalone <code>Qwen3.5-4B</code> LoRA student across 2 seeds (whose untrained baseline scores <span class="num">0/6</span> despite 95% valid clicks), graded strictly on <strong>deterministic database writes + pre-save evidence checks</strong> with paired McNemar tests and bootstrap CIs. On the right are real verbatim notes on the exact same click: when asked what makes a scope doc unreliable, Arm B guessing from clicks simply abstains — <em>“Uncertain”</em> — while QUILL captures the exact rule: reject draft or superseded plans.',
+        nextHint: 'Scroll / press → to Slide 07 (Study 1 Results)'
+      },
+      {
+        slide: 'Slide 07 · Study 1 Results (24 Demos)',
+        window: '4:20 → 4:45',
+        targetStartSec: 260,
+        targetEndSec: 285,
+        cueTag: 'POINT TO',
+        cue: 'Slide 07 starts on “24 Demos (Low Data)”. Point to the Cobalt “+13.9 pts” card, then point down to the red/dark warning strip (“−8.9 to −9.7 pts”).',
+        say: 'Here is Study 1 on the locked 180-case test set. On <span class="num">24 demos</span> (low data), QUILL hits <span class="num">82.2%</span> — beating guessed rationales (<span class="num">68.3%</span>) by <span class="num">+13.9 points</span> (<em>p</em> = 0.0002) and beating clicks-only (<span class="num">77.2%</span>) by <span class="num">+5.0 points</span>, cutting wrong plans from 41 to 31. Notice the dark strip below: <strong>guessed rationales actually hurt training compared to clicks alone</strong> by <span class="num">8.9 to 9.7 points</span>. Fabricated rules actively corrupt the student.',
+        nextHint: 'Stay on Slide 07 · Click “72 Demos (3× Scale)” then “Upper Bound”'
+      },
+      {
+        slide: 'Slide 07 · Study 1 Results (72 Demos + Upper Bound)',
+        window: '4:45 → 5:15',
+        targetStartSec: 285,
+        targetEndSec: 315,
+        cueTag: 'CLICK 2 TABS',
+        cue: '1) CLICK “72 Demos (3× Scale)” and explain. 2) CLICK “Direct-Note Upper Bound” to bridge cleanly into Slide 08!',
+        say: 'When we triple the data to <span class="num">72 demos</span> across 2 seeds: QUILL still beats guessed rationales by <span class="num">+6.9 points</span> (a 15–0 sweep on Delivery). Clicks-only catches up overall (81.9% vs. 79.2%, statistically tied and explained by 11 QUILL timeouts) because 6× repetition lets it memorize Approvals (95%), yet QUILL still checks evidence <span class="num">+9.2 points</span> more reliably and leads on unseen rules. And clicking <strong>Upper Bound</strong>: passing those same notes directly at inference jumps <span class="num">+30.6 points</span> over no notes and <span class="num">+50 points</span> over guessed notes. So huge signal is sitting in those notes — why didn’t 72-demo SFT unlock all of it?',
+        nextHint: 'Scroll / press → to Slide 08 (Diagnostic Ablation)'
+      },
+      {
+        slide: 'Slide 08 · Ablation: Sparse-vs-Dense SFT Trap',
+        window: '5:15 → 6:00',
+        targetStartSec: 315,
+        targetEndSec: 360,
+        cueTag: 'POINT L → R',
+        cue: 'Point left to “0 / 6,624 notes emitted”, then right to the red Step 16–17 loop trace and the bottom 3 tiles (“100% notes / 55–83% loops / 81–92% when finished”).',
+        say: 'That led to my sharpest mechanistic finding — a real <strong>SFT formatting trap</strong>. On the left: under sparse-note SFT, only 21% of steps had a note, so greedy decoding skipped notes completely — <span class="num">0 out of 6,624</span> test steps emitted a note — while spending 54% of LoRA capacity fitting them. On the right: we tested the obvious fix, <strong>Dense-CoT</strong>, padding the other 79% of routine clicks identically across B and C with short generic navigation cues. Live notes jumped to <span class="num">100%</span> and evidence hit <span class="num">96–99%</span> — <strong>but</strong> greedy decoding got trapped in a boilerplate browsing loop! By step 15 it has all the evidence, then at step 16 it emits <em>“Open area list…”</em>, forcing it to click Documents forever until step 40. Whenever it <em>did</em> reach the form, accuracy stayed <span class="num">81–92%</span>, and QUILL still beat Guessed by <span class="num">+20.6 points</span> (<em>p</em> &lt; 10⁻¹¹).',
+        nextHint: 'Scroll / press → to Slide 09 (Study 2 Results)'
+      },
+      {
+        slide: 'Slide 09 · Study 2: When You Ask Matters',
+        window: '6:00 → 6:50',
+        targetStartSec: 360,
+        targetEndSec: 410,
+        cueTag: 'POINT TO',
+        cue: 'Point to the Jaccard heatmap (“All < 0.38”), then the top Cobalt bar (“Uncertainty 73.6% · 0 timeouts”), then “Transfer 67.8% (37 Qs)” vs “Rule Pairs 60.3% (72 Qs)”.',
+        say: 'Finally, Study 2 asked a second question on the <strong>exact same 24 recordings</strong> across <span class="num">1,440</span> locked test episodes: does it matter <em>which</em> 0–3 clicks we ask about? We compared four selectors — Study 1’s Rule Pairs, CDM Expertise, Practice-Bank Transfer, and Observer Uncertainty (calibrated strictly on 3 training traces). The heatmap proves they ask genuinely different steps (all overlaps below <span class="num">0.38</span>). And <strong>5 of 6 pairwise contrasts were statistically significant</strong>: asking <em>more</em> wasn’t better! Rule Pairs exhausted all <span class="num">72</span> questions (98.3% evidence, but 29 timeouts and 60.3%). <strong>Uncertainty</strong> (<span class="num">53</span> questions, asking only when surprised) hit <span class="num">73.6%</span> with <strong>zero timeouts</strong> — beating Rule Pairs by <span class="num">+13.3 points</span> (<em>p</em> = 0.000007) and CDM by <span class="num">+12.8 points</span>. And <strong>Transfer</strong> hit <span class="num">67.8%</span> with just <span class="num">37</span> questions — best accuracy per human interruption.',
+        nextHint: 'Scroll / press → to Slide 10 (Next Steps & Close)'
+      },
+      {
+        slide: 'Slide 10 · Next Steps & Close',
+        window: '6:50 → 7:00',
+        targetStartSec: 410,
+        targetEndSec: 420,
+        cueTag: 'CLOSE',
+        cue: 'Point briefly across the 3 cards (01 Decision-Gated CoT & RL · 02 High-Diversity Rules · 03 Human Study), smile, and invite questions.',
+        say: 'Three concrete next steps follow directly: <strong>(1)</strong> decision-screen-gated CoT or outcome-rewarded RL like GRPO/SDPO to unlock that +30-point upper bound without browsing loops; <strong>(2)</strong> higher-diversity benchmarks paired with Uncertainty and Transfer selectors; and <strong>(3)</strong> an IRB-approved human-worker study using the QUILL Chrome extension. Thank you — I’d love to take your questions!',
+        nextHint: 'Done! Tap Q&A cards below if needed during 3:00 Q&A.'
+      }
+    ];
+
+    const container = document.getElementById('beatsContainer');
+    container.innerHTML = BEATS.map((b, i) => `
+      <article class="beat ${i === 0 ? 'active' : ''} ${b.liveDemo ? 'live-demo' : ''}" data-idx="${i}">
+        <div class="beat-top">
+          <div class="beat-slide">
+            <span class="beat-num">${String(i + 1).padStart(2, '0')} / ${BEATS.length}</span>
+            <span>${b.slide}</span>
+          </div>
+          <span class="beat-time">${b.window}</span>
+        </div>
+        <div class="cue-box">
+          <span class="cue-tag">${b.cueTag}</span>
+          <span>${b.cue}</span>
+        </div>
+        <div class="say-box">${b.say}</div>
+        <div class="beat-footer">
+          <span>NEXT: ${b.nextHint}</span>
+          <span>Target end ${Math.floor(b.targetEndSec / 60)}:${String(b.targetEndSec % 60).padStart(2, '0')}</span>
+        </div>
+      </article>
+    `).join('');
+
+    const beatEls = Array.from(document.querySelectorAll('.beat'));
+    let activeIdx = 0;
+
+    // Timer state
+    const TOTAL_SEC = 420;
+    let elapsedSec = 0;
+    let timerId = null;
+
+    function fmt(sec) {
+      const sign = sec < 0 ? '-' : '';
+      const a = Math.abs(sec);
+      return `${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+    }
+
+    function updatePace() {
+      const rem = TOTAL_SEC - elapsedSec;
+      const timerEl = document.getElementById('timerReadout');
+      timerEl.textContent = fmt(rem);
+      timerEl.className = 'timer-readout' + (rem < 0 ? ' over' : rem <= 60 ? ' warn' : '');
+      document.getElementById('elapsedReadout').textContent = `Elapsed ${fmt(elapsedSec)} / 07:00`;
+
+      const pill = document.getElementById('pacePill');
+      if (!timerId && elapsedSec === 0) {
+        pill.textContent = 'READY · PRESS START';
+        pill.className = 'pace-pill';
+        return;
+      }
+      const b = BEATS[activeIdx];
+      if (elapsedSec > b.targetEndSec + 10) {
+        pill.textContent = `${elapsedSec - b.targetEndSec}s BEHIND PACE · SPEED UP`;
+        pill.className = 'pace-pill behind';
+      } else if (elapsedSec < b.targetStartSec - 15) {
+        pill.textContent = `${b.targetStartSec - elapsedSec}s AHEAD · BREATHE`;
+        pill.className = 'pace-pill ahead';
+      } else {
+        pill.textContent = 'ON PACE ✓';
+        pill.className = 'pace-pill on';
+      }
+    }
+
+    function setActive(idx, scroll = true) {
+      activeIdx = Math.max(0, Math.min(BEATS.length - 1, idx));
+      beatEls.forEach((el, i) => {
+        el.classList.toggle('active', i === activeIdx);
+        el.classList.toggle('done', i < activeIdx);
+      });
+      document.getElementById('progressFill').style.width = `${((activeIdx + 1) / BEATS.length) * 100}%`;
+      document.getElementById('bottomCounter').textContent = `Beat ${String(activeIdx + 1).padStart(2, '0')} / ${BEATS.length} · ${BEATS[activeIdx].slide}`;
+      updatePace();
+      if (scroll) {
+        beatEls[activeIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    beatEls.forEach((el, i) => {
+      el.addEventListener('click', () => setActive(i, false));
+    });
+
+    function toggleTimer() {
+      const btn = document.getElementById('startPauseBtn');
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = 'Resume Timer';
+        btn.className = 'btn primary';
+      } else {
+        btn.textContent = 'Pause Timer';
+        btn.className = 'btn running';
+        timerId = setInterval(() => {
+          elapsedSec++;
+          updatePace();
+        }, 1000);
+        updatePace();
+      }
+    }
+
+    document.getElementById('startPauseBtn').addEventListener('click', toggleTimer);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      clearInterval(timerId);
+      timerId = null;
+      elapsedSec = 0;
+      const btn = document.getElementById('startPauseBtn');
+      btn.textContent = 'Start 7:00 Timer';
+      btn.className = 'btn primary';
+      setActive(0, true);
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => setActive(activeIdx - 1, true));
+    document.getElementById('nextBtn').addEventListener('click', () => setActive(activeIdx + 1, true));
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        setActive(activeIdx + 1, true);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(activeIdx - 1, true);
+      } else if (e.key.toLowerCase() === 't') {
+        toggleTimer();
+      }
+    });
+
+    setActive(0, false);
+  </script>
+</body>
+</html>
