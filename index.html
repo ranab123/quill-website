@@ -441,7 +441,7 @@
     }
 
     .big-num {
-      font-size: clamp(52px, 5.5vw, 72px);
+      font-size: clamp(50px, 5.2vw, 68px);
       font-weight: 800;
       letter-spacing: -0.05em;
       line-height: 0.95;
@@ -452,10 +452,162 @@
       margin: 0;
       font-size: 14.5px;
       line-height: 1.45;
-      opacity: 0.90;
+      opacity: 0.92;
     }
 
-    /* ---------- ROW 3: THREE CLEAN STAT BLOCKS (4 + 4 + 4 cols) ---------- */
+    /* ---------- ROW 3: STUDY 1 + STUDY 2 FINDINGS (6 + 6 cols) ---------- */
+    .study-block {
+      grid-column: span 6;
+      gap: 18px;
+    }
+
+    .study-title {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.18;
+    }
+
+    .study-intro {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .block.dark .study-intro {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .metric-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .m-row {
+      background: #FFFFFF;
+      border-radius: 2px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .block.dark .m-row {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-hairline);
+    }
+
+    .block.dark .m-row.highlight {
+      background: #141B30;
+      border: 1px solid rgba(59, 108, 255, 0.36);
+    }
+
+    .m-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .m-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .m-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .block.dark .m-meta {
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .m-nums {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .m-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .m-pill strong {
+      font-weight: 700;
+    }
+
+    .m-pill.quill strong {
+      color: var(--blue);
+    }
+
+    .m-pill.muted {
+      color: var(--muted);
+    }
+
+    .bar-track {
+      height: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 1px;
+    }
+
+    .m-row.highlight .bar-fill {
+      background: var(--blue);
+    }
+
+    .m-score {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .m-row.highlight .m-score {
+      color: #9BB8FF;
+    }
+
+    .study-takeaway {
+      margin: 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .block.dark .study-takeaway {
+      border-top-color: var(--dark-hairline);
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .study-takeaway strong {
+      color: var(--ink);
+    }
+
+    .block.dark .study-takeaway strong {
+      color: #FFFFFF;
+    }
+
+    /* ---------- ROW 4: THREE CLEAN STAT BLOCKS (4 + 4 + 4 cols) ---------- */
     .stat-block {
       grid-column: span 4;
       min-height: 168px;
@@ -479,7 +631,7 @@
     }
     .stat-block.dark p { color: rgba(255, 255, 255, 0.65); }
 
-    /* ---------- ROW 4: FULL-WIDTH QUICKSTART BLOCK (12 cols) ---------- */
+    /* ---------- ROW 5: FULL-WIDTH QUICKSTART BLOCK (12 cols) ---------- */
     .qs-block {
       grid-column: span 12;
       padding: 32px 32px;
@@ -607,7 +759,7 @@
     footer a { color: var(--blue); text-decoration: none; }
 
     @media (max-width: 920px) {
-      .pitch-block, .demo-block, .flow-block, .hero-stat-block, .stat-block, .qs-block { grid-column: span 12; }
+      .pitch-block, .demo-block, .flow-block, .hero-stat-block, .study-block, .stat-block, .qs-block { grid-column: span 12; }
       .demo-cards, .flow-grid, .qs-block, .qs-steps, nav.links { grid-template-columns: 1fr; }
       .subtitle { text-align: left; }
     }
@@ -623,8 +775,8 @@
         <p class="subtitle">Questioning to Uncover<br />Implicit Logic for Learning</p>
       </div>
       <nav class="links" aria-label="Primary navigation">
-        <a href="#start"><span>github</span><span class="arrow">↗</span></a>
-        <a href="#results"><span>paper</span><span class="arrow">↗</span></a>
+        <a href="https://github.com/ranab123/whyquill-benchmark" target="_blank" rel="noopener noreferrer"><span>github</span><span class="arrow">↗</span></a>
+        <a href="paper.pdf" target="_blank" rel="noopener noreferrer"><span>paper</span><span class="arrow">↗</span></a>
         <a class="primary" href="#start"><span>get started</span><span class="arrow">→</span></a>
       </nav>
     </header>
@@ -632,7 +784,7 @@
     <!-- ==================== BENTO BLOCKS ==================== -->
     <main class="bento">
 
-      <!-- BLOCK 1: PITCH + CHROME CTA (5 cols) -->
+      <!-- BLOCK 1: PITCH + CHROME CTA (5 cols) — EXACT TEXT PRESERVED -->
       <section class="block stone pitch-block">
         <div>
           <h2 class="pitch-headline">Record work.<br />Ask <span>why</span>.<br />Train agents.</h2>
@@ -700,7 +852,7 @@
           <div class="flow-tile">
             <div class="flow-num">02</div>
             <h3>Ask</h3>
-            <p>At key decisions, QUILL slides out 0–3 quick questions. Reply by voice, text, or snooze.</p>
+            <p>At high-uncertainty decisions, QUILL slides out 0–3 quick questions. Reply by voice, text, or snooze.</p>
           </div>
           <div class="flow-tile">
             <div class="flow-num">03</div>
@@ -712,19 +864,125 @@
 
       <!-- BLOCK 4: HERO STAT (4 cols, Solid Cobalt Blue) -->
       <section class="block blue hero-stat-block" id="results">
-        <div class="kicker" style="opacity:0.78;">Why Rationales Matter</div>
+        <div class="kicker" style="opacity:0.78;">Study 1 · 180 Unseen Tasks</div>
         <div>
-          <div class="big-num">+50 pts</div>
-          <p class="stat-caption">Captured rationales hit <strong>80.6%</strong> vs. <strong>30.6%</strong> for guessed rationales across 36 unseen cases.</p>
+          <div class="big-num">+13.9 pts</div>
+          <p class="stat-caption">QUILL-trained 4B agents hit <strong>82.2%</strong> vs. <strong>68.3%</strong> for guessed rationales (<em>p</em>&nbsp;=&nbsp;0.0002) and <strong>77.2%</strong> for clicks only on 24 demos.</p>
         </div>
       </section>
 
-      <!-- BLOCK 5–7: THREE SCANNABLE METRIC BLOCKS -->
+      <!-- BLOCK 5: STUDY 1 FINDINGS (6 cols, Stone) -->
+      <section class="block stone study-block" aria-label="Study 1 findings">
+        <div>
+          <div class="kicker">Study 1 · Does Asking Beat Guessing?</div>
+          <h3 class="study-title">Captured answers beat guessed rationales 4 for 4.</h3>
+          <p class="study-intro">
+            We fine-tuned standalone 4B browser agents (<code style="font-family:var(--mono);font-size:12.5px;">Qwen3.5-4B</code>) on identical enterprise procurement recordings with zero expert access at test time, then tested them on 180 locked unseen tasks.
+          </p>
+        </div>
+
+        <div class="metric-rows">
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">24 Demos (Low-Data LoRA)</span>
+              <span class="m-meta">180 unseen tasks · Seed 42</span>
+            </div>
+            <div class="m-nums">
+              <span class="m-pill quill">QUILL <strong>82.2%</strong></span>
+              <span class="m-pill muted">Clicks <strong>77.2%</strong></span>
+              <span class="m-pill muted">Guessed <strong>68.3%</strong></span>
+            </div>
+          </div>
+
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">72 Demos (3× Scale, 2 Seeds)</span>
+              <span class="m-meta">360 arm-cases</span>
+            </div>
+            <div class="m-nums">
+              <span class="m-pill muted">Clicks <strong>81.9%</strong></span>
+              <span class="m-pill quill">QUILL <strong>79.2%</strong></span>
+              <span class="m-pill muted">Guessed <strong>72.2%</strong></span>
+            </div>
+          </div>
+
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">Direct-Note Diagnostic (9B, No Training)</span>
+              <span class="m-meta">36 unseen Dev tasks</span>
+            </div>
+            <div class="m-nums">
+              <span class="m-pill quill">QUILL <strong>80.6%</strong></span>
+              <span class="m-pill muted">No note <strong>50.0%</strong></span>
+              <span class="m-pill muted">Guessed <strong>30.6%</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <p class="study-takeaway">
+          <strong>Key nuance:</strong> Guessed rationales actively hurt training (<strong>−8.9 to −9.7 pts</strong> vs. clicks only). QUILL shines when demos are scarce or rules are novel (+6.7 pts on held-out inference rules, +9.2 pts evidence checking). At 3× scale, naive SFT stops emitting sparse notes (0%), while padding routine steps with canned notes causes browsing loops (36.4% QUILL vs. 15.8% guessed).
+        </p>
+      </section>
+
+      <!-- BLOCK 6: STUDY 2 FINDINGS (6 cols, Dark Obsidian) -->
+      <section class="block dark study-block" aria-label="Study 2 findings">
+        <div>
+          <div class="kicker">Study 2 · When Should QUILL Ask?</div>
+          <h3 class="study-title">Ask when uncertain—not as often as possible.</h3>
+          <p class="study-intro">
+            Holding the exact same 24 recordings fixed, we compared four ways to choose which 0–3 moments to ask about across 1,440 locked test episodes (2 seeds).
+          </p>
+        </div>
+
+        <div class="metric-rows">
+          <div class="m-row highlight">
+            <div class="m-top">
+              <span class="m-name">Uncertainty <span class="m-meta">· ask when surprised</span></span>
+              <span class="m-score">73.6%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:73.6%;"></div></div>
+            <div class="m-meta">53 questions (2.2/task) · 0 timeouts · #1 on both seeds</div>
+          </div>
+
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">Transfer <span class="m-meta">· practice-bank impact</span></span>
+              <span class="m-score">67.8%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:67.8%;"></div></div>
+            <div class="m-meta">37 questions (1.5/task) · highest gain per question</div>
+          </div>
+
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">Expertise (CDM) <span class="m-meta">· critical-decision rubric</span></span>
+              <span class="m-score">60.8%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:60.8%;"></div></div>
+            <div class="m-meta">51 questions (2.1/task) · 4 timeouts</div>
+          </div>
+
+          <div class="m-row">
+            <div class="m-top">
+              <span class="m-name">Rule Pairs <span class="m-meta">· Study 1 baseline</span></span>
+              <span class="m-score">60.3%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:60.3%;"></div></div>
+            <div class="m-meta">72 questions (3.0/task) · 98.3% evidence, 29 timeouts</div>
+          </div>
+        </div>
+
+        <p class="study-takeaway">
+          <strong>Key finding:</strong> Asking at moments of high observer uncertainty beat max-budget rule probing by <strong>+13.3 pts</strong> (<em>p</em>&nbsp;=&nbsp;0.000007) and CDM by <strong>+12.8 pts</strong> (<em>p</em>&nbsp;=&nbsp;0.000011).
+        </p>
+      </section>
+
+      <!-- BLOCK 7–9: THREE SCANNABLE PROOF BLOCKS -->
       <section class="block stone stat-block">
         <div class="kicker">Zero Clutter</div>
         <div>
           <div class="mid-num">0–3</div>
-          <p>Questions per task, only at ambiguous decisions—answer by voice or snooze to end.</p>
+          <p>Questions per task, triggered only at uncertain moments—answer by voice or snooze to end.</p>
         </div>
       </section>
 
@@ -737,14 +995,14 @@
       </section>
 
       <section class="block dark stat-block">
-        <div class="kicker">Research Validated</div>
+        <div class="kicker">Chrome-Verified Benchmark</div>
         <div>
-          <div class="mid-num">288</div>
-          <p>Zero-overlap procurement cases testing standalone 4B LoRA agents on QUILL traces.</p>
+          <div class="mid-num">100%</div>
+          <p>1,626/1,626 steps matched byte-for-byte to live Chromium (90 live runs) on a 288-task zero-overlap benchmark.</p>
         </div>
       </section>
 
-      <!-- BLOCK 8: QUICKSTART (12 cols, Dark) -->
+      <!-- BLOCK 10: QUICKSTART (12 cols, Dark) -->
       <section class="block dark qs-block" id="start">
         <div>
           <div class="kicker">Early Access · Chrome</div>
@@ -779,7 +1037,7 @@
 
     <footer>
       <span>QUILL · Rana Banankhah · Stanford CS 329Z</span>
-      <span><a href="#start">github</a> &nbsp;·&nbsp; <a href="#results">paper</a></span>
+      <span><a href="privacy.html">privacy</a> &nbsp;·&nbsp; <a href="https://github.com/ranab123/whyquill-benchmark" target="_blank" rel="noopener noreferrer">github</a> &nbsp;·&nbsp; <a href="paper.pdf" target="_blank" rel="noopener noreferrer">paper</a></span>
     </footer>
 
   </div>
