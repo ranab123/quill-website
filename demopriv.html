@@ -1411,19 +1411,19 @@
     // ==================== INTERACTIVE SLIDE WIDGETS (EXACT MATCH WITH /demo) ====================
     const PROB = {
       partial: {
-        title: 'Lobby Lounge · Partial Top-Up (12 of 30 chairs)',
-        body: '18 walnut chairs stay. Incumbent matches walnut at $190. Challenger offers pale oak at $165.',
-        click: 'Clicks-Only & Expert: Both pick Incumbent ($190).',
-        quill: 'QUILL asks “Why?” → Match finish ONLY when old chairs remain.',
+        title: '18 walnut chairs stay in the room',
+        body: 'Usual vendor: $190 (matching walnut) · New vendor: $165 (oak).',
+        click: 'Clicks-Only & Expert: Both pick $190 — identical clicks.',
+        quill: 'QUILL asks “Why?” → Match finish only if old chairs stay.',
         chip: 'Clicks Hide the Rule',
         pass: true
       },
       full: {
-        title: 'East Lounge · Full Room Clear-Out (0 old chairs)',
-        body: 'All old chairs removed. Incumbent is $190; challenger meets all specs at $165 ($300 cheaper).',
-        click: 'Clicks-Only: Still picks Incumbent ($190) — fails!',
-        quill: 'QUILL Student: Switches to Challenger ($165) — passes!',
-        chip: 'Counterfactual Flip',
+        title: '0 old chairs remain in the room',
+        body: 'Usual vendor: $190 · New vendor: $165 (meets specs, saves $300).',
+        click: 'Clicks-Only: Repeats $190 habit — wastes $300.',
+        quill: 'QUILL Agent: Switches to $165 — follows the rule.',
+        chip: 'Unseen Flip: Why Rationales Matter',
         pass: false
       }
     };

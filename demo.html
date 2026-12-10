@@ -670,8 +670,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <span class="kicker" style="color:var(--blue-soft); opacity:1;">Concrete Example · Hotel Lounge Chairs</span>
             <div class="seg" id="probSeg">
-              <button type="button" class="active" data-case="partial">Partial Refresh (Seen)</button>
-              <button type="button" data-case="full">Full Clear-Out (Unseen Flip)</button>
+              <button type="button" class="active" data-case="partial">Partial Refresh</button>
+              <button type="button" data-case="full">Full Clear-Out</button>
             </div>
           </div>
 
@@ -1275,19 +1275,19 @@
     // ==================== SLIDE 02 INTERACTIVE PROBLEM TOGGLE ====================
     const PROB = {
       partial: {
-        title: 'Lobby Lounge · Partial Top-Up (12 of 30 chairs)',
-        body: '18 walnut chairs stay in the room. Incumbent matches walnut at $190/chair. Challenger offers pale oak at $165/chair.',
-        click: 'Clicks-Only & Expert: Both pick Incumbent ($190). Looks identical in the recording.',
-        quill: 'QUILL asks “Why?” → Captures the rule: match finish ONLY when old chairs remain.',
-        chip: 'Observational Equivalence: Clicks Hide the Rule',
+        title: '18 walnut chairs stay in the room',
+        body: 'Usual vendor: $190 (matching walnut) · New vendor: $165 (oak).',
+        click: 'Clicks-Only & Expert: Both pick $190 — identical clicks.',
+        quill: 'QUILL asks “Why?” → Match finish only if old chairs stay.',
+        chip: 'Clicks Hide the Rule',
         pass: true
       },
       full: {
-        title: 'East Lounge · Full Room Clear-Out (All 18 old chairs removed)',
-        body: 'Zero old chairs remain in the room. Incumbent is $190/chair; challenger meets all specs at $165/chair ($300 cheaper).',
-        click: 'Clicks-Only Agent: Still picks Incumbent ($190) — memorized habit fails!',
-        quill: 'QUILL-Trained Agent: Switches to Challenger ($165) — applies the learned rule.',
-        chip: 'Counterfactual Switch: Why Rationales Matter',
+        title: '0 old chairs remain in the room',
+        body: 'Usual vendor: $190 · New vendor: $165 (meets specs, saves $300).',
+        click: 'Clicks-Only: Repeats $190 habit — wastes $300.',
+        quill: 'QUILL Agent: Switches to $165 — follows the rule.',
+        chip: 'Unseen Flip: Why Rationales Matter',
         pass: false
       }
     };
