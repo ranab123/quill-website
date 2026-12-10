@@ -676,13 +676,13 @@
 
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px;">
             <div class="sub-card">
-              <span class="kicker" style="color:rgba(255,255,255,0.5);">Visible Workplace Screen</span>
+              <span class="kicker" style="color:rgba(255,255,255,0.5);">The Situation</span>
               <div style="font-size:18px; font-weight:700; line-height:1.3;" id="prob-screen-title"></div>
               <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.72); line-height:1.5;" id="prob-screen-body"></p>
             </div>
 
             <div class="sub-card accent">
-              <span class="kicker" style="color:var(--blue-soft); opacity:1;">What Each Agent Does</span>
+              <span class="kicker" style="color:var(--blue-soft); opacity:1;">What Happens</span>
               <div style="font-size:15px; font-weight:600; line-height:1.45;" id="prob-click-agent"></div>
               <div style="font-size:15px; font-weight:600; line-height:1.45; padding-top:10px; border-top:1px solid var(--dark-hairline);" id="prob-quill-agent"></div>
               <span class="chip pass" id="prob-chip"></span>
@@ -1274,19 +1274,19 @@
     // ==================== SLIDE 02 INTERACTIVE PROBLEM TOGGLE ====================
     const PROB = {
       partial: {
-        title: 'Buying 12 chairs (18 walnut chairs stay)',
-        body: 'Usual vendor: $190 (walnut) · New vendor: $165 (oak).',
-        click: 'Clicks-Only & Expert: Both pick $190 — identical clicks.',
-        quill: 'QUILL asks “Why?” → Only pay extra to match chairs staying in the room.',
-        chip: 'Clicks Hide the Rule',
+        title: 'Need 12 new chairs',
+        body: '18 brown chairs are already in the room. Vendor A sells matching brown ($190). Vendor B sells oak ($165).',
+        click: 'Clicks-only AI sees: Buyer picked $190.',
+        quill: 'QUILL asks “Why?” → “Only pay more so the chairs match.”',
+        chip: 'Clicks hide the rule',
         pass: true
       },
       full: {
-        title: 'Buying 12 chairs (empty room, 0 old chairs)',
-        body: 'Usual vendor: $190 (walnut) · New vendor: $165 (oak, saves $300).',
-        click: 'Clicks-Only: Repeats $190 habit — wastes $300.',
-        quill: 'QUILL Agent: Switches to $165 — follows the rule.',
-        chip: 'Unseen Flip: Why Rationales Matter',
+        title: 'Need 12 chairs for an empty room',
+        body: 'No old chairs to match. Vendor A is $190. Vendor B is $165 (saves $300).',
+        click: 'Clicks-only AI: Picks $190 again — wastes $300.',
+        quill: 'QUILL AI: Switches to $165 — knows the rule.',
+        chip: 'Rule flips → Clicks fail',
         pass: false
       }
     };
